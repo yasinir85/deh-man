@@ -43,6 +43,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #foe,#map,#mood,#army,#quest{position:absolute;bottom:8px;left:12px;right:12px;max-height:70%;overflow-y:auto;background:var(--paper);border:3px solid var(--edge);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .q{background:#fff8e4;border-radius:6px;padding:4px 8px}
 #btns{flex-wrap:nowrap;overflow-x:auto;margin-top:6px}#btns button{white-space:nowrap}
+#mini{inset:auto;left:8px;bottom:8px;width:118px;height:60px;background:rgba(43,33,24,.75);border:2px solid var(--edge);border-radius:6px}
+#tut{position:absolute;bottom:76px;left:12px;right:12px;background:var(--paper);border:3px solid var(--accent);border-radius:10px;padding:10px;font-size:13px;line-height:1.8}
 #market{position:absolute;bottom:8px;left:12px;right:12px;background:var(--paper);border:3px solid var(--edge);border-radius:10px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 </style>
 <div id="app">
@@ -53,6 +55,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <button id="happy"></button>
 </header>
 <div id="mapwrap"><canvas id="c" aria-label="نقشه‌ی دهکده"></canvas><div id="msg"></div>
+  <canvas id="mini" width="118" height="60" aria-label="نقشه‌ی کوچک"></canvas><div id="tut" hidden><div id="tut_t"></div><div class="row"><button id="tut_n">بعدی</button><button id="tut_s">رد کردن</button></div></div>
   <div id="market" hidden></div><div id="army" hidden></div><div id="quest" hidden></div><div id="mood" hidden></div><div id="foe" hidden></div><div id="map" hidden></div></div>
 <footer class="bar" id="bottom">
   <div id="tools"></div>
@@ -60,10 +63,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 </footer>
 </div>
 <script>
-const N=48,TW=64,TH=32,SEASON=30;
+const N=48,TW=64,TH=32,SEASON=600,ECON=60;
 const SEASONS=['بهار','تابستان','پاییز','زمستان'];
 const GROUND=[['#79a84c','#74a147'],['#8aa843','#84a23f'],['#a3943f','#9d8e3b'],['#dfe7ea','#d6dfe3']];
-const B={house:{n:'خانه',wood:20,coin:10,d:'۲ نفر'},farm:{n:'گندم‌زار',wood:5,coin:15,d:'کارگر: ۱'},pasture:{n:'چراگاه',wood:15,coin:30,d:'پشم'},lumber:{n:'هیزم‌شکن',wood:10,coin:20,d:'چوب'},tree:{n:'درخت‌کاری',wood:0,coin:5,d:'زیبایی'},church:{n:'کلیسا',wood:60,coin:100,d:'رضایت +۲۵'},mill:{n:'آسیاب بادی',wood:40,coin:60,d:'برداشت ۳۰٪ بیشتر'},market:{n:'بازارچه',wood:25,coin:40,d:'هر فصل ۱۲ سکه'},road:{n:'راه سنگی',wood:0,coin:2,d:'رفت‌وآمد سریع‌تر'},upgrade:{n:'ارتقای خانه',wood:0,coin:0,d:'۳۰ سکه به بالا'},fisher:{n:'ماهیگیری',wood:15,coin:25,d:'کنار رودخانه'},barracks:{n:'سربازخانه',wood:50,coin:70,d:'۳×۳ خانه'},castle:{n:'قلعه',wood:100,coin:200,stone:80,d:'۲×۲ خانه'},quarry:{n:'معدن سنگ',wood:20,coin:30,d:'کنار کوه'},iron:{n:'معدن آهن',wood:30,coin:50,d:'کنار کوه'},gate:{n:'دروازه',wood:4,coin:10,stone:6,d:'راه عبور سرباز'},wall:{n:'دیوار سنگی',wood:0,coin:1,stone:2,d:'هر جای نقشه'},move:{n:'جابه‌جایی',wood:0,coin:0,d:'رایگان'},remove:{n:'خراب کردن',wood:0,coin:0,d:'نصف چوب'}};
+const B={house:{n:'خانه',wood:20,coin:10,d:'۲ نفر'},farm:{n:'گندم‌زار',wood:5,coin:15,d:'کارگر: ۱'},pasture:{n:'چراگاه',wood:15,coin:30,d:'پشم'},lumber:{n:'هیزم‌شکن',wood:10,coin:20,d:'چوب'},tree:{n:'درخت‌کاری',wood:0,coin:5,d:'زیبایی'},church:{n:'کلیسا',wood:60,coin:100,d:'رضایت +۲۵'},mill:{n:'آسیاب بادی',wood:40,coin:60,d:'برداشت ۳۰٪ بیشتر'},market:{n:'بازارچه',wood:25,coin:40,d:'دقیقه‌ای ۲۴ سکه'},road:{n:'راه سنگی',wood:0,coin:2,d:'رفت‌وآمد سریع‌تر'},upgrade:{n:'ارتقای خانه',wood:0,coin:0,d:'۳۰ سکه به بالا'},fisher:{n:'ماهیگیری',wood:15,coin:25,d:'کنار رودخانه'},barracks:{n:'سربازخانه',wood:50,coin:70,d:'۳×۳ خانه'},castle:{n:'قلعه',wood:100,coin:200,stone:80,d:'۲×۲ خانه'},quarry:{n:'معدن سنگ',wood:20,coin:30,d:'کنار کوه'},iron:{n:'معدن آهن',wood:30,coin:50,d:'کنار کوه'},gate:{n:'دروازه',wood:4,coin:10,stone:6,d:'راه عبور سرباز'},wall:{n:'دیوار سنگی',wood:0,coin:1,stone:2,d:'هر جای نقشه'},move:{n:'جابه‌جایی',wood:0,coin:0,d:'رایگان'},remove:{n:'خراب کردن',wood:0,coin:0,d:'نصف چوب'}};
 const fa=n=>Math.floor(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
 let S,tool=null,paused=false,speed=1,folk=[],cam={x:0,y:0,z:1},msgT=0;
@@ -75,7 +78,7 @@ const byRiver=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isRiver(x+a,y+b))
 const isMtn=(x,y)=>x>=10&&y>=15&&y<=32&&x<=16+Math.round(Math.sin((y-12)*.8));
 const byMtn=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isMtn(x+a,y+b));
 const PAVE=['tree','house','church','mill','market','lumber','fisher','quarry','iron'];
-const extra=()=>({foes:F.map(()=>({dead:0,lvl:0})),march:null,wins:0,fortWon:0,stone:30,iron:5,clock:0,fish:0,army:[],queue:[],mi:0});
+const extra=()=>({econ:0,tut:0,raid:null,raidT:480,raids:0,unrest:0,foes:F.map(()=>({dead:0,lvl:0})),march:null,wins:0,fortWon:0,stone:30,iron:5,clock:0,fish:0,army:[],queue:[],mi:0});
 const F=[
   {name:'اردوگاه راهزن‌ها',kind:'camp',x:37,y:20,loot:{coin:120,wood:60,stone:20,iron:5,grain:40},army:{sword:3,archer:1}},
   {name:'دهکده‌ی دشمن',kind:'village',x:40,y:36,loot:{coin:300,wood:150,stone:60,iron:20,grain:150},army:{sword:6,archer:4,rider:2}},
@@ -146,10 +149,8 @@ function tick(dt){
   const k=staffing();
   for(const c of S.g){
     if(!c)continue;
-    if(c.t==='farm'){
-      if(S.season===0) c.crop=Math.min(.5,c.crop+dt*.5/SEASON*k);
-      else if(S.season===1&&c.crop>0) c.crop=Math.min(1,c.crop+dt*.6/SEASON*k);
-    }
+    if(c.t==='farm'&&S.season!==3){c.crop=Math.max(c.crop||0,.05)+dt*k/100;
+      if(c.crop>=1){c.crop=.05;S.grain+=Math.round(24*(count('mill')?1.3:1))}}
     if(c.t==='lumber'){const i=S.g.indexOf(c);let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const o=S.g[i+a+b*N];if(o&&o.t==='tree')n++}S.wood+=dt*.3*k*(n>=3?1.5:1)}
     if(c.t==='quarry') S.stone+=dt*.2*k;
     if(c.t==='iron') S.iron+=dt*.08*k;
@@ -159,29 +160,76 @@ function tick(dt){
   const busy=new Set();
   for(let i=0;i<S.queue.length;i++){const q=S.queue[i];if(busy.has(q.bar))continue;busy.add(q.bar);q.left-=dt;
     if(q.left<=0){S.army.push({type:q.type,bar:q.bar});S.queue.splice(i--,1);say(U[q.type].n+' آماده شد و به صف پیوست.');save()}}
-  marchTick(dt);
+  marchTick(dt);raidTick(dt);
+  if((S.econ+=dt)>=ECON){S.econ-=ECON;economy()}
   if(S.t>=SEASON){S.t-=SEASON;nextSeason()}
 }
 function nextSeason(){
-  S.foes.forEach(f=>{if(f.dead&&!--f.dead)f.lvl++});
   S.season=(S.season+1)%4;
-  if(S.season===0){S.year++;S.g.forEach(c=>{if(c&&c.t==='farm')c.crop=.05});say('بهار شد. گندم‌ها کاشته شدند.')}
-  if(S.season===1)say('تابستان: گندم‌ها دارند می‌رسند.');
-  if(S.season===2){let h=0;const k=staffing();S.g.forEach(c=>{if(c&&c.t==='farm'){h+=Math.round(c.crop*24*k*(count('mill')?1.3:1));c.crop=0}});S.grain+=h;say('برداشت پاییز: '+fa(h)+' گندم')}
-  if(S.season===3){
-    let short=false;
-    S.g.forEach(c=>{if(c&&c.t==='pasture'){c.hungry=S.grain<4;if(c.hungry)short=true;else S.grain-=4}});
-    say(short?'زمستان: علوفه کم است! بعضی گوسفندها گرسنه‌اند.':'زمستان: هر چراگاه ۴ گندم علوفه خورد.');
-  }else S.g.forEach(c=>{if(c)c.hungry=false});
-  const eat=pop(),mood=happy().total;
-  S.coin+=count('market')*12;
-  const paved=S.g.filter((c,i)=>c&&c.t==='house'&&(c.road||[i-1,i+1,i-N,i+N].some(j=>S.g[j]&&(S.g[j].t==='road'||S.g[j].road)))).length;
-  const fishFed=Math.min(eat,Math.floor(S.fish));S.fish-=fishFed;
-  if(count('castle'))S.coin+=25;
-  if(S.grain>=eat-fishFed){S.grain-=eat-fishFed;S.coin+=Math.round((eat*2+paved)*(.4+mood/100))}
-  else{S.grain=0;say('غذا کم است! این فصل کسی مالیات نداد. گندم بکار یا بخر.')}
+  if(S.season===0){S.year++;say('بهار شد. برف‌ها آب شدند.')}
+  if(S.season===1)say('تابستان شد.');
+  if(S.season===2)say('پاییز شد.');
+  if(S.season===3){S.g.forEach(c=>{if(c&&c.t==='farm')c.crop=0});say('زمستان: گندم رشد نمی‌کند. انبارت را پر نگه دار.')}
   save();
 }
+function economy(){
+  S.foes.forEach(f=>{if(f.dead&&!--f.dead)f.lvl++});
+  if(S.unrest)S.unrest--;
+  if(S.season===3){let short=false;S.g.forEach(c=>{if(c&&c.t==='pasture'){c.hungry=S.grain<1;if(c.hungry)short=true;else S.grain-=1}});if(short)say('علوفه کم است! گوسفندها گرسنه‌اند.')}
+  else S.g.forEach(c=>{if(c)c.hungry=false});
+  const eat=pop()*2,mood=happy().total;
+  S.coin+=count('market')*24;
+  const paved=S.g.filter((c,i)=>c&&c.t==='house'&&(c.road||[i-1,i+1,i-N,i+N].some(j=>S.g[j]&&(S.g[j].t==='road'||S.g[j].road)))).length;
+  const fishFed=Math.min(eat,Math.floor(S.fish));S.fish-=fishFed;
+  if(count('castle'))S.coin+=50;
+  if(S.grain>=eat-fishFed){S.grain-=eat-fishFed;S.coin+=Math.round((eat*2+paved*2)*(.4+mood/100))}
+  else{S.grain=0;say('غذا کم است! کسی مالیات نداد. گندم بکار یا بخر.')}
+  save();
+}
+
+/* battles: the outcome is decided when the fight starts, then played out */
+function plan(n,a,total,b){a*=.9+Math.random()*.2;b*=.9+Math.random()*.2;const win=a>b;
+  return{win,t:8,dur:8,n,total,my:n?Math.min(win?n-1:n,Math.round(n*(win?.8*Math.pow(b/a,1.6):.85))):0,foe:win?total:Math.round(total*.7*Math.pow(a/b,1.6))}}
+const progress=f=>f?Math.min(1,1-f.t/f.dur):0;
+const sum=o=>Object.values(o).reduce((s,n)=>s+n,0);
+const homeCount=()=>{const o={sword:0,archer:0,rider:0};S.army.forEach(u=>o[u.type]++);return o};
+function raidPath(from,to){
+  const d=new Array(N*N).fill(1e9),prev=new Array(N*N),done=new Uint8Array(N*N),open=new Set([from]);d[from]=0;
+  while(open.size){let i=-1;for(const j of open)if(i<0||d[j]<d[i])i=j;open.delete(i);done[i]=1;
+    if(i===to){const p=[];for(let j=i;j!==undefined;j=prev[j])p.unshift([j%N+.5,Math.floor(j/N)+.5]);return p}
+    const x=i%N,y=Math.floor(i/N);
+    for(const[a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=x+a,v=y+b;if(u<0||v<0||u>=N||v>=N||isMtn(u,v))continue;
+      const j=idx(u,v),o=S.g[j];if(done[j]||(o&&o.t==='foe'))continue;
+      const w=o&&o.t==='wall'?(o.road?14:40):o&&(o.t==='road'||o.road)?1:isRiver(u,v)?8:!o||o.t==='tree'?2:5;
+      if(d[i]+w<d[j]){d[j]=d[i]+w;prev[j]=i;open.add(j)}}}
+  return null}
+function startRaid(){
+  let to=S.g.findIndex(c=>c&&c.t==='castle');if(to<0)to=S.g.findIndex(c=>c&&c.t==='house');if(to<0)return;
+  const path=raidPath(idx(36,21),to);if(!path||path.length<3)return;
+  const n=S.raids,units={sword:Math.min(14,2+n),archer:Math.min(8,1+(n>>1)),rider:Math.min(6,(n/3)|0)};
+  S.raid={units,path,d:0,phase:'warn',t:45,wall:0,passed:{}};
+  say('⚔ دیده‌بان: راهزن‌ها دارند آماده می‌شوند! ۴۵ ثانیه وقت داری.');msgT=10;beep('up')}
+function raidTick(dt){
+  const r=S.raid;
+  if(!r){if(pop()>=6&&(S.raidT-=dt)<=0){S.raidT=480+Math.random()*180;startRaid()}return}
+  const alive=sum(r.units);
+  if(r.phase==='warn'){if((r.t-=dt)<=0){r.phase='go';say('⚔ راهزن‌ها حمله کردند!');msgT=8}}
+  else if(r.phase==='go'){const next=Math.min(r.path.length-1,Math.floor(r.d)+1),[x,y]=r.path[next],i=idx(x|0,y|0),o=S.g[i];
+    if(o&&o.t==='wall'&&!r.passed[i]){r.phase='break';r.wall=i;r.t=o.road?18:25;say('راهزن‌ها پشت '+(o.road?'دروازه':'دیوار')+' ماندند!')}
+    else{r.d+=dt*1.2;if(r.d>=r.path.length-2){r.d=Math.max(0,r.path.length-2);r.phase='fight';
+      const home=homeCount();r.fight=plan(S.army.length,power(home)+(count('castle')?30:0),alive,power(r.units));say('نبرد در دهکده!')}}}
+  else if(r.phase==='break'){r.t-=dt;
+    if(Math.random()<dt*.06*homeCount().archer){const k=Object.keys(r.units).find(k=>r.units[k]>0);if(k)r.units[k]--}
+    if(!sum(r.units))return endRaid(true,0);
+    if(r.t<=0){r.passed[r.wall]=1;r.phase='go'}}
+  else if(r.phase==='fight'){r.fight.t-=dt;if(Math.random()<dt*7)tone(700+Math.random()*900,.08,'square',.025,0,200);
+    if(r.fight.t<=0){const f=r.fight;S.army.sort(()=>Math.random()-.5).splice(0,f.my);endRaid(f.win,f.my)}}
+}
+function endRaid(win,lost){
+  const n=S.raids++;S.raid=null;
+  if(win){const prize=60+n*30;S.coin+=prize;say('دهکده نجات یافت! تلفات: '+fa(lost)+' · غنیمت: '+fa(prize)+' سکه')}
+  else{const take={coin:Math.floor(S.coin*.2),wood:Math.floor(S.wood*.2),grain:Math.floor(S.grain*.2)};for(const k in take)S[k]-=take[k];S.unrest=3;say('راهزن‌ها غارت کردند: '+lootText(take))}
+  msgT=9;save()}
 
 const U={sword:{n:'سرباز فدایی',coin:20,wood:0,grain:0,iron:3,sec:8},archer:{n:'کماندار',coin:25,wood:10,grain:0,sec:12},rider:{n:'سوارکار',coin:50,wood:0,grain:10,iron:5,sec:18}};
 const SIZE={barracks:3,castle:2};
@@ -189,7 +237,7 @@ let sel=-1;
 function cost(t){const b=B[t];return S.coin>=b.coin&&S.wood>=b.wood&&S.stone>=(b.stone||0)}
 const price=b=>[b.coin&&fa(b.coin)+' سکه',b.wood&&fa(b.wood)+' چوب',b.stone&&fa(b.stone)+' سنگ'].filter(Boolean).join(' · ');
 function happy(){const p=pop(),st=S.grain+S.fish;
-  const rows=[['پایه',35],['غذا',st>=p*2?25:st>=p?12:-20],['کلیسا',count('church')?25:0],['بازارچه',count('market')?10:0],['درخت‌ها',Math.min(5,Math.floor(count('tree')/2))]];
+  const rows=[['پایه',35],['غذا',st>=p*2?25:st>=p?12:-20],['کلیسا',count('church')?25:0],['بازارچه',count('market')?10:0],['درخت‌ها',Math.min(5,Math.floor(count('tree')/2))],['ترس از غارت',S.unrest?-15:0]];
   return{rows,total:Math.max(0,Math.min(100,rows.reduce((a,r)=>a+r[1],0)))}}
 function cells(x,y,t){const n=SIZE[t]||1,o=[];for(let b=0;b<n;b++)for(let a=0;a<n;a++)o.push([x+a,y+b]);return o}
 function blocked(x,y,t,self){
@@ -242,7 +290,7 @@ function place(x,y){
   S.coin-=B[tool].coin;S.wood-=B[tool].wood;S.stone-=B[tool].stone||0;beep('build');
   const o={t:tool};if(tool!=='road'&&c&&c.t==='road')o.road=true;
   setAt(x,y,o);
-  if(tool==='farm'){o.crop=S.season===0?.05:0;if(S.season)say('کاشت فقط در بهار است. این زمین بهار بعد سبز می‌شود.')}
+  if(tool==='farm'){o.crop=S.season===3?0:.05;if(S.season===3)say('زمستان است. گندم از بهار رشد می‌کند.')}
   hud();save();
 }
 function recruit(type){
@@ -276,20 +324,19 @@ function attack(k,pick){
   S.march={k,units,path,d:0,phase:'go',t:0};panel('');say('لشکر به سوی '+F[k].name+' حرکت کرد!');jump(path[0][0],path[0][1]);follow=true;beep('up');save()}
 function marchTick(dt){
   const m=S.march;if(!m)return;const end=m.path.length-1;
-  if(m.phase==='go'){m.d+=dt*2.6;if(m.d>=end-1){m.d=Math.max(0,end-1);m.phase='fight';m.t=4;say('نبرد شروع شد!')}}
-  else if(m.phase==='fight'){m.t-=dt;if(Math.random()<dt*7)tone(700+Math.random()*900,.08,'square',.025,0,200);if(m.t<=0)resolve()}
+  if(m.phase==='go'){m.d+=dt*2.6;if(m.d>=end-1){m.d=Math.max(0,end-1);m.phase='fight';const f=foeInfo(m.k),mine={sword:0,archer:0,rider:0};m.units.forEach(u=>mine[u.type]++);
+    m.fight=plan(m.units.length,power(mine)*(count('castle')?1.15:1),sum(f.army),power(f.army));say('نبرد شروع شد!')}}
+  else if(m.phase==='fight'){if(!m.fight){m.phase='go';return}m.fight.t-=dt;if(Math.random()<dt*7)tone(700+Math.random()*900,.08,'square',.025,0,200);if(m.fight.t<=0)resolve()}
   else{m.d-=dt*2.6;if(m.d<=0){S.army.push(...m.units);for(const k in m.loot||{})S[k]+=m.loot[k];
     say(m.units.length?(m.loot?'لشکر با غنیمت برگشت!':'بازماندگان برگشتند.'):'');S.march=null;follow=false;save()}}
 }
 function resolve(){
-  const m=S.march,f=foeInfo(m.k),mine={sword:0,archer:0,rider:0};m.units.forEach(u=>mine[u.type]++);
-  const a=power(mine)*(count('castle')?1.15:1)*(.9+Math.random()*.2),b=power(f.army)*(.9+Math.random()*.2);
-  const win=a>b,lost=Math.min(win?m.units.length-1:m.units.length,Math.round(m.units.length*(win?.8*Math.pow(b/a,1.6):.85)));
+  const m=S.march,f=foeInfo(m.k),{win,my:lost}=m.fight;
   m.units.sort(()=>Math.random()-.5).splice(0,lost);
-  if(win){m.loot=f.loot;S.foes[m.k].dead=6;S.wins++;if(f.kind==='fort')S.fortWon=1;
+  if(win){m.loot=f.loot;S.foes[m.k].dead=8;S.wins++;if(f.kind==='fort')S.fortWon=1;
     say('پیروزی! تلفات: '+fa(lost)+' · غنیمت: '+lootText(f.loot))}
   else say('شکست خوردیم. تلفات: '+fa(lost)+'. با لشکر بزرگ‌تر برگرد.');
-  msgT=9;m.phase='back';save()}
+  msgT=9;m.phase='back';m.fight=null;save()}
 const RES={coin:'سکه',wood:'چوب',stone:'سنگ',iron:'آهن',grain:'گندم'};
 const lootText=l=>Object.entries(l).map(([k,n])=>fa(n)+' '+RES[k]).join('، ')||'هیچ';
 let foeK=0,pick={sword:0,archer:0,rider:0},follow=false;
@@ -301,7 +348,7 @@ function openFoe(k){
   const p=document.createElement('div');p.id='f_p';const go=document.createElement('button');go.id='f_go';go.textContent='حمله';go.onclick=()=>attack(foeK,pick);el.append(p,go);panel('foe')}
 function fillFoe(){
   const f=foeInfo(foeK);$('f_n').textContent=f.name;
-  $('f_i').innerHTML=f.dead?'فتح شده. حدود '+fa(f.dead)+' فصل دیگر دوباره جان می‌گیرد.':'ارتش: '+Object.entries(f.army).map(([k,n])=>fa(n)+' '+UN[k]).join('، ')+'<br>منابع: '+lootText(f.loot);
+  $('f_i').innerHTML=f.dead?'فتح شده. حدود '+fa(f.dead)+' دقیقه‌ی دیگر دوباره جان می‌گیرد.':'ارتش: '+Object.entries(f.army).map(([k,n])=>fa(n)+' '+UN[k]).join('، ')+'<br>منابع: '+lootText(f.loot);
   for(const t in pick){pick[t]=Math.min(pick[t],have(t));$('p_'+t).textContent=UN[t]+': '+fa(pick[t])+' از '+fa(have(t))}
   const a=power(pick)*(count('castle')?1.15:1),b=power(f.army);
   $('f_p').textContent='قدرت تو '+fa(a)+' · دشمن '+fa(b)+(f.dead||!a?'':a>b*1.25?' · برتری داری':a>b*.9?' · نبرد نزدیک':' · خطرناک');
@@ -632,8 +679,8 @@ function soldier(g,type,f,e){
   else{dot(g,-3,-14-f,'#2d5a33',7,3);dot(g,-4,-12-f,'#2d5a33',2,4);line(g,5,-15,8,-8,'#7a4d2b');line(g,8,-8,5,-1,'#7a4d2b');line(g,5,-15,5,-1,'#e8e4da');dot(g,-5,-9,'#7a4d2b',2,5)}
 }
 
-const DAY=90;
-function dark(){const p=(S.clock%DAY)/DAY,s=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));return s(.55,.65)-s(.9,1)}
+const DAY=390;
+function dark(){const p=(S.clock%DAY)/DAY,s=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));return s(285/DAY,300/DAY)-s(375/DAY,1)}
 function paveTile(season,v){return canvas64('pv'+season+v,g=>{const snow=season===3;
   flat(g,[[0,0],[1,0],[1,1],[0,1]],(x,y)=>{const row=(y+64)/4|0,xx=x+64+(row%2)*4;if((y+64)%4===0||xx%8===0)return snow?'#9aa3a5':'#7d7258';
     const n=noise((xx/8|0)+v*9,row);return snow?(n>.5?'#d5dbdc':'#c1c9cb'):n>.66?'#cdbf9c':n>.33?'#b7aa8a':'#a2977c'})})}
@@ -702,6 +749,12 @@ function camp(g,kind,dead){ /* anchor = centre of the 3x3 ground */
     dot(g,-8,-4,'#8a5e38',18,10);dot(g,-8,-7,'#a9784a',18,4);dot(g,-1,-3,'#f6d566',4,4);for(let k=0;k<14;k++)dot(g,-20+rnd(k)*40,4+rnd(k+9)*10,'#f4d35e',3,2)}
   if((kind==='camp'||kind==='village'||kind==='ruins')&&!dead){dot(g,-6,14,'#4a3020',12,3);dot(g,-3,11,'#e2661f',6,4);dot(g,-1,8,'#ffd23f',3,4)}
 }
+function fallen(g,x,y,e){dot(g,x-6,y-2,'rgba(120,20,20,.55)',13,4);dot(g,x-5,y-4,e?'#4b2d57':'#b03d2c',8,4);dot(g,x+3,y-4,'#eab98b',4,4);dot(g,x-9,y-3,'#3c2a1d',4,2);line(g,x-2,y-10,x+6,y-2,'#aeb8bd')}
+function arrows(g,a,b,now){for(let k=0;k<5;k++){const t=(now/700+k*.21)%1,x=a.x+(b.x-a.x)*t+k*5-10,y=a.y-14+(b.y-a.y)*t-Math.sin(t*Math.PI)*34;line(g,x,y,x-5*Math.sign(b.x-a.x||1),y-3+6*t,'#3a2a1c');dot(g,x,y,'#eef2f4',2,2)}}
+function clash(g,p,q,now,mine,theirs,bows){
+  if(bows)arrows(g,q,p,now);
+  for(let k=0;k<14;k++){const t=(now/300+k/14)%1;dot(g,p.x+Math.sin(k*7)*30*t,p.y-10+Math.cos(k*5)*18*t,k%3?'#d8c9a2':'#fff27a',3,3)}
+  for(const[v,c,dy] of [[mine,'#4fd07a',-48],[theirs,'#e2483d',-39]]){dot(g,p.x-25,p.y+dy,'#1c130e',50,7);dot(g,p.x-24,p.y+dy+1,c,Math.max(0,Math.round(48*v)),5)}}
 function moveFolk(dt){
   const houses=[],jobs=[];
   S.g.forEach((c,i)=>{if(!c)return;const p=[i%N,Math.floor(i/N)];if(c.t==='house')for(let k=0;k<(c.lv||1);k++)houses.push(p);if(['farm','pasture','lumber','fisher','quarry','iron'].includes(c.t))jobs.push(p)});
@@ -764,17 +817,34 @@ function draw(now){
   folk.forEach(f=>list.push({z:f.x+f.y,f:()=>{const p=iso(f.x,f.y),v=f.i%4,fr=f.wait>0?0:(now/180+f.i|0)%2;put(sprite('m'+v+fr,g=>person(g,v,fr)),p.x,p.y-3)}}));
   F.forEach((f,k)=>{const info=foeInfo(k),c=iso(f.x+1.5,f.y+1.5);if(!seen(c,200))return;
     list.push({z:f.x+f.y+1.6,f:()=>{put(sprite('cp'+f.kind+(info.dead?1:0),g=>camp(g,f.kind,info.dead),false),c.x,c.y);if(!info.dead){lights.push([c.x,c.y+10])}}});
-    let n=0;for(const t in info.army)for(let j=0;j<info.army[t]&&n<20;j++,n++){const x=f.x+.35+(n%5)*.57,y=f.y+1.75+Math.floor(n/5)*.38,fr=((now/600+n*.4)|0)%2;
+    const bf=S.march&&S.march.k===k&&S.march.phase==='fight'?S.march.fight:null,gone=bf?Math.round(bf.foe*progress(bf)):0;
+    let n=0;for(const t in info.army)for(let j=0;j<info.army[t]&&n<20;j++,n++){if(n<gone){const q=iso(f.x+.35+(n%5)*.57,f.y+1.75+Math.floor(n/5)*.38);list.push({z:f.x+f.y+2,f:()=>fallen(g,q.x,q.y,true)});continue}const x=f.x+.35+(n%5)*.57,y=f.y+1.75+Math.floor(n/5)*.38,fr=((now/600+n*.4)|0)%2;
       list.push({z:x+y,f:()=>{const p=iso(x,y);put(sprite('e'+t+fr,g=>soldier(g,t,fr,true)),p.x,p.y)}})}
     const top=iso(f.x+.5,f.y+.5);list.push({z:999,f:()=>{dot(g,top.x-1,top.y-84,'#4a3020',2,18);poly(g,[top.x+1,top.y-84,top.x+18,top.y-79,top.x+1,top.y-74],info.dead?'#2f6b57':'#c8362c')}})});
   const M_=S.march;
   if(M_){const P=M_.path,at=v=>{v=Math.max(0,Math.min(P.length-1,v));const i=Math.floor(v),a=P[i],b=P[Math.min(P.length-1,i+1)],t=v-i;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+    const bf=M_.phase==='fight'?M_.fight:null,gone=bf?Math.round(bf.my*progress(bf)):0;
     M_.units.forEach((u,n)=>{let[x,y]=at(M_.d-(n%12)*.22);x+=((n%3)-1)*.22;y+=((n/3|0)%2)*.18;
-      if(M_.phase==='fight'){x+=Math.sin(now/90+n)*.25;y+=Math.cos(now/110+n*2)*.2}
+      if(n<gone){const q=iso(x,y);list.push({z:x+y,f:()=>fallen(g,q.x,q.y)});return}
+      if(bf){x+=Math.sin(now/90+n)*.25;y+=Math.cos(now/110+n*2)*.2}
       const fr=(now/160+n|0)%2;list.push({z:x+y,f:()=>{const p=iso(x,y);put(sprite('u'+u.type+fr,g=>soldier(g,u.type,fr)),p.x,p.y)}})});
-    if(M_.phase==='fight'){const[x,y]=at(P.length-1),p=iso(x,y);list.push({z:998,f:()=>{for(let k=0;k<14;k++){const t=(now/300+k/14)%1;dot(g,p.x+Math.sin(k*7)*30*t,p.y-10+Math.cos(k*5)*18*t,k%3?'#d8c9a2':'#fff27a',4,4)}}})}}
+    if(bf){const[x,y]=at(P.length-1),p=iso(x,y),q=iso(...at(P.length-2.2));list.push({z:998,f:()=>clash(g,p,q,now,1-bf.my*progress(bf)/bf.n,1-bf.foe*progress(bf)/(bf.total||1),M_.units.some(u=>u.type==='archer'))})}}
+  const R=S.raid;
+  if(R&&R.phase!=='warn'){const P=R.path,at=v=>{v=Math.max(0,Math.min(P.length-1,v));const i=Math.floor(v),a=P[i],b=P[Math.min(P.length-1,i+1)],t=v-i;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+    const bf=R.phase==='fight'?R.fight:null,gone=bf?Math.round(bf.foe*progress(bf)):0;let n=0;
+    for(const t in R.units)for(let j=0;j<R.units[t];j++,n++){let[x,y]=at(R.d-(n%12)*.2);x+=((n%3)-1)*.24;y+=((n/3|0)%3)*.2;
+      if(n<gone){const q=iso(x,y);list.push({z:x+y,f:()=>fallen(g,q.x,q.y,true)});continue}
+      if(bf){x+=Math.sin(now/90+n)*.25;y+=Math.cos(now/110+n*2)*.2}
+      const fr=R.phase==='break'?(now/120+n|0)%2:(now/200+n|0)%2,m=n;list.push({z:x+y+(R.phase==='break'?.3:0),f:()=>{const p=iso(x,y);put(sprite('e'+t+fr,g=>soldier(g,t,fr,true)),p.x,p.y)}})}
+    const p=iso(...at(R.d));
+    if(bf){const q=iso(...at(R.d+1));list.push({z:998,f:()=>clash(g,q,p,now,1-(bf.n?bf.my*progress(bf)/bf.n:1),1-bf.foe*progress(bf)/(bf.total||1),homeCount().archer>0)})}
+    if(R.phase==='break'&&homeCount().archer){const w=iso(R.wall%N+.5,Math.floor(R.wall/N)+.5),b=iso(...at(R.d+2));list.push({z:998,f:()=>arrows(g,b,p,now)})}}
   const slot={};
-  S.army.forEach((u,n)=>{const k=slot[u.bar]=(slot[u.bar]??-1)+1,bx=u.bar%N,by=Math.floor(u.bar/N);
+  const home=S.raid&&S.raid.phase==='fight'?S.raid:null;
+  if(home){const c=home.path[Math.min(home.path.length-1,Math.round(home.d)+1)],gone=Math.round(home.fight.my*progress(home.fight));
+    S.army.forEach((u,n)=>{const x=c[0]+((n%4)-1.5)*.32+(n<gone?0:Math.sin(now/100+n)*.2),y=c[1]+((n/4|0)%5-1)*.3,fr=((now/160+n)|0)%2;
+      list.push({z:x+y,f:()=>{const p=iso(x,y);if(n<gone)fallen(g,p.x,p.y);else put(sprite('u'+u.type+fr,g=>soldier(g,u.type,fr)),p.x,p.y)}})})}
+  else S.army.forEach((u,n)=>{const k=slot[u.bar]=(slot[u.bar]??-1)+1,bx=u.bar%N,by=Math.floor(u.bar/N);
     const P=[[1.3,.45],[1.95,.45],[2.55,.45],[1.3,1.15],[1.95,1.15],[2.55,1.15],[.45,1.7],[1.15,1.85],[1.95,1.85],[2.55,1.85],[.8,2.5],[1.9,2.5]][k%12];
     const x=bx+P[0],y=by+P[1],f=((now/600+n*.3)|0)%2;list.push({z:x+y,f:()=>{const p=iso(x,y);put(sprite('u'+u.type+f,g=>soldier(g,u.type,f)),p.x,p.y)}})});
   list.sort((p,q)=>p.z-q.z).forEach(o=>o.f());
@@ -790,7 +860,23 @@ function draw(now){
   if(snow){x2.setTransform(d,0,0,d,0,0);for(const f of flakes)dot(x2,f[0]*W+Math.sin(now/1000+f[1]*9)*10,(f[1]*H+now/40*(.5+f[0]))%H,'#fff',3,3)}
 }
 
+function mini(){
+  const g=$('mini').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,118,60);g.setTransform(1.2,.6,-1.2,.6,59,1);
+  const a=Math.floor((N-S.size)/2);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=S.g[idx(x,y)];
+    g.fillStyle=c&&c.t==='foe'?(S.foes[c.k].dead?'#888':'#e2483d'):isMtn(x,y)?'#8b867b':c&&c.t==='wall'?'#ddd':c&&c.t==='tree'?'#2f5e2c':c&&c.t==='road'?'#cbb98f':c?'#f0c04a':isRiver(x,y)?'#3d86a8':owned(x,y)?'#8fc254':'#5d8a3c';
+    g.fillRect(x,y,1.1,1.1)}
+  if(S.raid&&S.raid.phase!=='warn'){const p=S.raid.path[Math.min(S.raid.path.length-1,Math.round(S.raid.d))];g.fillStyle=(Date.now()/300|0)%2?'#ff2020':'#fff';g.fillRect(p[0]-1.5,p[1]-1.5,3,3)}
+  g.strokeStyle='#fff';g.lineWidth=1;const cx=-cam.x/cam.z,cy=-cam.y/cam.z+N*TH/2,gx=(cx/(TW/2)+cy/(TH/2))/2,gy=(cy/(TH/2)-cx/(TW/2))/2;g.strokeRect(gx-3,gy-3,6,6)}
+const TUT=['خوش آمدی! نقشه را با انگشت بکش و با دو انگشت زوم کن.',
+  'از دکمه‌های پایین چیزی انتخاب کن و داخل خط‌چین بزن. ردیف دکمه‌ها را به کنار بکش.',
+  'گندم‌زار و خانه بساز. مردم هر دقیقه غذا می‌خورند و مالیات می‌دهند. رضایت بالا یعنی سکه‌ی بیشتر.',
+  '«بازار» برای خرید و فروش است و «مأموریت» جایزه می‌دهد.',
+  'سربازخانه بساز و از «لشکر» سرباز آموزش بده. با زدن روی اردوگاه دشمن می‌توانی حمله کنی.',
+  'گاهی راهزن‌ها حمله می‌کنند. دیوار معطلشان می‌کند، کماندارها از دور می‌زنند و سربازهایت می‌جنگند.'];
+function tutorial(){const t=TUT[S.tut];$('tut').hidden=!t||!!open_;if(t){$('tut_t').textContent=t+' ('+fa(S.tut+1)+' از '+fa(TUT.length)+')';$('tut_n').textContent=S.tut===TUT.length-1?'شروع':'بعدی'}}
 function hud(){
+  mini();tutorial();
   checkMission();if(open_)fill();
   $('when').textContent=(dark()>.5?'شب · ':'')+SEASONS[S.season]+'، سال '+fa(S.year)+' · '+title();
   $('res').innerHTML=[['سکه',S.coin],['چوب',S.wood],['سنگ',S.stone],['آهن',S.iron],['گندم',S.grain],['پشم',S.wool],['ماهی',S.fish],['مردم',pop()]].map(r=>'<div>'+r[0]+'<b>'+fa(r[1])+'</b></div>').join('');
@@ -818,6 +904,8 @@ $('snd').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioCon
   $('snd').textContent=sound?'صدا: روشن':'صدا: خاموش';$('snd').setAttribute('aria-pressed',sound);beep('up')};
 for(const[n,x,y] of [['دهکده‌ی من',N/2,N/2],['کوه و معدن',17,23],...F.map(f=>[f.name,f.x+1.5,f.y+1.5])]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{follow=false;jump(x,y);panel('')};$('map').appendChild(b)}
 $('mp').onclick=()=>panel(open_==='map'?'':'map');
+$('mini').onclick=e=>{const r=$('mini').getBoundingClientRect(),px=(e.clientX-r.left)*118/r.width-59,py=(e.clientY-r.top)*60/r.height-1,d=px/1.2,s=py/.6;follow=false;jump((s+d)/2,(s-d)/2)};
+$('tut_n').onclick=()=>{S.tut++;tutorial();save()};$('tut_s').onclick=()=>{S.tut=99;tutorial();save()};
 let armed=0;
 $('reset').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();return say('برای پاک شدن دهکده، دوباره «بازی تازه» را بزن.')}armed=0;sel=-1;S=fresh();folk=[];cam={x:0,y:0,z:1};save();hud()};
 
@@ -836,7 +924,7 @@ cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.1:.9)};
 S=load()||fresh();hud();resize();cloudLoad(S.stamp||0);
 setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 cam.z=1.3;
-say('گندم‌زار و خانه بساز. گندم در بهار کاشته و پاییز برداشت می‌شود.');
+say('گندم‌زار و خانه بساز. گندم تا قبل از زمستان خودش برداشت می‌شود.');
 let last=performance.now(),acc=0;
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
