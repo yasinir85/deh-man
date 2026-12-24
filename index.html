@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid var(--warn)}
 #mapwrap{flex:1;min-height:0;position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #msg{position:absolute;top:8px;left:12px;right:12px;background:rgba(43,33,24,.88);color:#fff8e4;border-radius:8px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
-#cats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px}
+#cats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px}
 #cats button{padding:2px;font-size:12px;border-width:1px}
 #tools{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
 #tools button{flex:0 0 62px;padding:2px;display:flex;flex-direction:column;align-items:center;line-height:1.3;border-width:1px}
@@ -43,6 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #info{font-size:11px;text-align:center;min-height:17px;margin:2px 0}
 #pop{position:absolute;inset:0;background:rgba(20,14,8,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
 #pop>div{background:var(--paper);border:3px solid var(--edge);border-radius:12px;padding:14px;text-align:center;max-width:320px;line-height:1.9;font-size:13px}
+.close{align-self:flex-start;flex:none;grid-column:1/-1;justify-self:end;padding:3px 12px;position:sticky;top:0}
 #army .row{gap:4px}#army .row>span{width:100%}#army .row button{font-size:11px;padding:4px 8px}
 #tbtn{position:absolute;top:70px;left:12px;background:#ffe28a}
 input{font:13px Vazirmatn,Tahoma;border:2px solid var(--edge);border-radius:8px;padding:5px;min-width:0;width:130px}
@@ -79,7 +80,7 @@ input{font:13px Vazirmatn,Tahoma;border:2px solid var(--edge);border-radius:8px;
 const N=48,TW=64,TH=32,SEASON=600,ECON=60;
 const SEASONS=['بهار','تابستان','پاییز','زمستان'];
 const GROUND=[['#79a84c','#74a147'],['#8aa843','#84a23f'],['#a3943f','#9d8e3b'],['#dfe7ea','#d6dfe3']];
-const B={house:{n:'خانه',wood:20,coin:10,d:'۲ نفر'},farm:{n:'گندم‌زار',wood:5,coin:15,d:'کارگر: ۱'},pasture:{n:'چراگاه',wood:15,coin:30,d:'پشم'},lumber:{n:'هیزم‌شکن',wood:10,coin:20,d:'چوب'},tree:{n:'درخت‌کاری',wood:0,coin:5,d:'زیبایی'},church:{n:'کلیسا',wood:60,coin:100,d:'رضایت +۲۵'},mill:{n:'آسیاب بادی',wood:40,coin:60,d:'برداشت ۳۰٪ بیشتر'},market:{n:'بازارچه',wood:25,coin:40,d:'دقیقه‌ای ۲۴ سکه'},road:{n:'راه سنگی',wood:0,coin:2,d:'رفت‌وآمد سریع‌تر'},upgrade:{n:'ارتقای خانه',wood:0,coin:0,d:'۳۰ سکه به بالا'},fisher:{n:'ماهیگیری',wood:15,coin:25,d:'کنار رودخانه'},barracks:{n:'سربازخانه',wood:50,coin:70,d:'۳×۳ خانه'},castle:{n:'قلعه',wood:100,coin:200,stone:80,d:'۲×۲ خانه'},quarry:{n:'معدن سنگ',wood:20,coin:30,d:'کنار کوه'},iron:{n:'معدن آهن',wood:30,coin:50,d:'کنار کوه'},gate:{n:'دروازه',wood:4,coin:10,stone:6,d:'راه عبور سرباز'},bakery:{n:'نانوایی',wood:25,coin:40,stone:5,d:'گندم ← نان'},smith:{n:'آهنگری',wood:30,coin:60,stone:15,d:'آهن ← سلاح'},wall:{n:'دیوار سنگی',wood:0,coin:1,stone:2,d:'هر جای نقشه'},move:{n:'جابه‌جایی',wood:0,coin:0,d:'رایگان'},remove:{n:'خراب کردن',wood:0,coin:0,d:'نصف چوب'}};
+const B={house:{n:'خانه',wood:20,coin:10,d:'۲ نفر'},farm:{n:'گندم‌زار',wood:5,coin:15,d:'کارگر: ۱'},pasture:{n:'چراگاه',wood:15,coin:30,d:'پشم'},lumber:{n:'هیزم‌شکن',wood:10,coin:20,d:'چوب'},tree:{n:'درخت‌کاری',wood:0,coin:5,d:'زیبایی'},church:{n:'کلیسا',wood:60,coin:100,d:'رضایت +۲۵'},mill:{n:'آسیاب بادی',wood:40,coin:60,d:'برداشت ۳۰٪ بیشتر'},market:{n:'بازارچه',wood:25,coin:40,d:'دقیقه‌ای ۲۴ سکه'},road:{n:'راه سنگی',wood:0,coin:2,d:'رفت‌وآمد سریع‌تر'},upgrade:{n:'ارتقای خانه',wood:0,coin:0,d:'۳۰ سکه به بالا'},fisher:{n:'ماهیگیری',wood:15,coin:25,d:'کنار رودخانه'},barracks:{n:'سربازخانه',wood:50,coin:70,d:'۳×۳ خانه'},castle:{n:'قلعه',wood:100,coin:200,stone:80,d:'۲×۲ خانه'},quarry:{n:'معدن سنگ',wood:20,coin:30,d:'کنار کوه'},iron:{n:'معدن آهن',wood:30,coin:50,d:'کنار کوه'},gate:{n:'دروازه',wood:4,coin:10,stone:6,d:'راه عبور سرباز'},bakery:{n:'نانوایی',wood:25,coin:40,stone:5,d:'گندم ← نان'},smith:{n:'آهنگری',wood:30,coin:60,stone:15,d:'آهن ← سلاح'},statue:{n:'مجسمه',wood:0,coin:80,stone:30,d:'رضایت +۲'},fountain:{n:'فواره',wood:0,coin:100,stone:40,d:'رضایت +۲'},garden:{n:'باغ گل',wood:10,coin:30,d:'رضایت +۲'},plaza:{n:'میدان',wood:0,coin:20,stone:10,d:'رضایت +۲'},wall:{n:'دیوار سنگی',wood:0,coin:1,stone:2,d:'هر جای نقشه'},move:{n:'جابه‌جایی',wood:0,coin:0,d:'رایگان'},remove:{n:'خراب کردن',wood:0,coin:0,d:'نصف چوب'}};
 const fa=n=>Math.floor(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
 let S,tool=null,paused=false,speed=1,folk=[],cam={x:0,y:0,z:1},msgT=0;
@@ -90,14 +91,17 @@ const isRiver=(x,y)=>y>=0&&y<N&&x>=Math.min(rx(y),rx(y-1))&&x<=Math.max(rx(y),rx
 const byRiver=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isRiver(x+a,y+b));
 const isMtn=(x,y)=>x>=10&&y>=15&&y<=32&&x<=16+Math.round(Math.sin((y-12)*.8));
 const byMtn=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isMtn(x+a,y+b));
-const PAVE=['bakery','smith','tree','house','church','mill','market','lumber','fisher','quarry','iron'];
+const DECO=['statue','fountain','garden','plaza'];
+const PAVE=['statue','fountain','garden','bakery','smith','tree','house','church','mill','market','lumber','fisher','quarry','iron'];
 const extra=()=>({bread:0,weap:0,ulv:{sword:1,archer:1,rider:1},hero:null,day:'',streak:0,fest:0,trader:null,evT:240,econ:0,tut:0,raid:null,raidT:480,raids:0,unrest:0,foes:F.map(()=>({dead:0,lvl:0})),march:null,wins:0,fortWon:0,stone:30,iron:5,clock:0,fish:0,army:[],queue:[],mi:0});
 const F=[
   {name:'اردوگاه راهزن‌ها',kind:'camp',x:37,y:20,loot:{coin:120,wood:60,stone:20,iron:5,grain:40},army:{sword:3,archer:1}},
   {name:'دهکده‌ی دشمن',kind:'village',x:40,y:36,loot:{coin:300,wood:150,stone:60,iron:20,grain:150},army:{sword:6,archer:4,rider:2}},
   {name:'دژ بارون سیاه',kind:'fort',x:41,y:5,loot:{coin:800,wood:300,stone:300,iron:80,grain:300},army:{sword:10,archer:10,rider:8}},
   {name:'غار گرگ‌ها',kind:'cave',x:5,y:24,loot:{coin:150,stone:80,iron:30},army:{wolf:5}},
-  {name:'خرابه‌ی گنج',kind:'ruins',x:14,y:40,loot:{coin:250,stone:100,iron:15},army:{sword:2,archer:3}}];
+  {name:'خرابه‌ی گنج',kind:'ruins',x:14,y:40,loot:{coin:250,stone:100,iron:15},army:{sword:2,archer:3}},
+  {name:'لانه‌ی اژدها',kind:'dragon',x:12,y:11,loot:{coin:2000,stone:300,iron:150,weap:40},army:{dragon:1}},
+  {name:'دزدان دریایی',kind:'pirates',x:30,y:40,loot:{coin:700,wood:250,fish:100,wool:60},army:{pirate:14}}];
 function fresh(){
   const g=Array(N*N).fill(null);
   for(let i=0;i<N*N;i++){const x=i%N,y=Math.floor(i/N);if(isRiver(x,y)||isMtn(x,y))continue;
@@ -137,7 +141,7 @@ function cloudLoad(localStamp){
     let m;try{m=JSON.parse(v)}catch(e){return retry()}cloudSlot=m.slot;
     if(m.stamp<=localStamp){cloudReady=true;return}
     const keys=Array.from({length:m.n},(_,i)=>m.slot+i);
-    c.getItems(keys,(e,o)=>{if(e)return retry();try{S=unpack(keys.map(k=>o[k]).join(''))}catch(x){return retry()}
+    c.getItems(keys,(e,o)=>{if(e)return retry();try{S=unpack(keys.map(k=>o[k]).join(''));patch()}catch(x){return retry()}
       folk=[];sel=-1;follow=false;cloudReady=true;try{localStorage.setItem('deh3',JSON.stringify(S))}catch(x){}popQ.length=0;showPop();away(S.stamp);daily();hud();say('دهکده‌ت از حساب تلگرام بارگذاری شد.')})})}
 function dry(s){
   s.g.forEach((c,i)=>{const x=i%N,y=Math.floor(i/N);if(!c||!(isMtn(x,y)||(isRiver(x,y)&&c.t!=='road')))return;
@@ -149,6 +153,10 @@ function grow(o,W){
   o.g.forEach((c,i)=>{if(c&&c.t==='part')c.a=map(c.a);n.g[map(i)]=c});
   (o.army||[]).forEach(u=>u.bar=map(u.bar));(o.queue||[]).forEach(u=>u.bar=map(u.bar));
   return Object.assign(extra(),o,{g:n.g,size:Math.max(10,o.size)})}
+function patch(){
+  while(S.foes.length<F.length)S.foes.push({dead:0,lvl:0});
+  F.forEach((f,k)=>{for(let b=0;b<3;b++)for(let a=0;a<3;a++){const i=idx(f.x+a,f.y+b),c=S.g[i];if(c&&c.t==='foe')continue;
+    if(c){if(c.t==='wall'){S.stone+=2;S.coin+=1}else if(c.t==='road')S.coin+=2}S.g[i]={t:'foe',k}}})}
 function load(){
   try{
     for(const[key,W] of [['deh3',48],['deh2',24],['deh1',14]]){
@@ -264,7 +272,7 @@ let sel=-1;
 function cost(t){const b=B[t];return S.coin>=b.coin&&S.wood>=b.wood&&S.stone>=(b.stone||0)}
 const price=b=>[b.coin&&fa(b.coin)+' سکه',b.wood&&fa(b.wood)+' چوب',b.stone&&fa(b.stone)+' سنگ'].filter(Boolean).join(' · ');
 function happy(){const p=pop(),st=S.grain+S.fish+S.bread;
-  const rows=[['پایه',35],['غذا',st>=p*2?25:st>=p?12:-20],['کلیسا',count('church')?25:0],['بازارچه',count('market')?10:0],['درخت‌ها',Math.min(5,Math.floor(count('tree')/2))],['نان تازه',S.bread>=1?5:0],['جشن',S.fest>0?15:0],['ترس از غارت',S.unrest?-15:0]];
+  const rows=[['پایه',35],['غذا',st>=p*2?25:st>=p?12:-20],['کلیسا',count('church')?25:0],['بازارچه',count('market')?10:0],['درخت‌ها',Math.min(5,Math.floor(count('tree')/2))],['نان تازه',S.bread>=1?5:0],['تزئینات',Math.min(12,2*S.g.filter(c=>c&&DECO.includes(c.t)).length)],['جشن',S.fest>0?15:0],['ترس از غارت',S.unrest?-15:0]];
   return{rows,total:Math.max(0,Math.min(100,rows.reduce((a,r)=>a+r[1],0)))}}
 function cells(x,y,t){const n=SIZE[t]||1,o=[];for(let b=0;b<n;b++)for(let a=0;a<n;a++)o.push([x+a,y+b]);return o}
 function blocked(x,y,t,self){
@@ -330,13 +338,18 @@ function recruit(type){
   const bar=bars.find(b=>used(b)<12);if(bar===undefined)return say('سربازخانه پر است. یکی دیگر بساز.');
   const u=U[type];if(S.coin<u.coin||S.wood<u.wood||S.grain<u.grain||S.iron<(u.iron||0))return say('منابع کافی نداری.');
   S.coin-=u.coin;S.wood-=u.wood;S.grain-=u.grain;S.iron-=u.iron||0;S.queue.push({type,bar,left:u.sec});hud();save()}
-const POW={sword:10,archer:9,rider:18,wolf:8},UN={sword:'فدایی',archer:'کماندار',rider:'سوارکار',wolf:'گرگ'};
+const POW={sword:10,archer:9,rider:18,wolf:8,pirate:12,dragon:420},UN={sword:'فدایی',archer:'کماندار',rider:'سوارکار',wolf:'گرگ',pirate:'دزد دریایی',dragon:'اژدها'};
 const power=a=>Object.entries(a).reduce((s,[k,n])=>s+POW[k]*n,0);
 const CUP=[null,{coin:200,wood:80,stone:80},{coin:400,wood:150,stone:200}];
 const castleLv=()=>{const c=S.g.find(o=>o&&o.t==='castle');return c?c.lv||1:0};
 const castleBonus=()=>[1,1.15,1.25,1.4][castleLv()];
 const myPower=o=>Object.entries(o).reduce((s,[k,n])=>s+POW[k]*n*[0,1,1.3,1.7][S.ulv[k]||1],0);
-const heroPower=()=>S.hero?20+10*heroLv():0;
+const heroPower=()=>S.hero?20+10*heroLv()+12*(S.hero.armor||0)+15*sk('atk'):0;
+const sk=n=>(S.hero&&S.hero.sk&&S.hero.sk[n])||0;
+const points=()=>heroLv()-1-sk('atk')-sk('def')-sk('loot');
+const SKILLS={atk:['شمشیرزنی','قدرت +۱۵'],def:['فرماندهی','تلفات کمتر'],loot:['غارتگری','غنیمت +۱۵٪']};
+const ARMOR=[{coin:120,weap:5},{coin:300,weap:15},{coin:700,weap:35}];
+const ANAME=['لباس چرمی','زره آهنی','زره نقره‌ای','زره طلایی'];
 const heroLv=()=>S.hero?1+Math.floor(S.hero.xp/3):0;
 const heroAway=()=>!!(S.march&&S.march.hero);
 const UUP=[null,{coin:100,weap:5},{coin:250,weap:15}];
@@ -370,9 +383,12 @@ function marchTick(dt){
     say(m.units.length?(m.loot?'لشکر با غنیمت برگشت!':'بازماندگان برگشتند.'):'');S.march=null;follow=false;save()}}
 }
 function resolve(){
-  const m=S.march,f=foeInfo(m.k),{win,my:lost}=m.fight;
+  const m=S.march,f=foeInfo(m.k),{win}=m.fight;let lost=m.fight.my;
+  if(m.hero)lost=Math.floor(lost*(1-.12*Math.min(5,sk('def'))));
   m.units.sort(()=>Math.random()-.5).splice(0,lost);
+  if(win&&m.hero&&sk('loot'))f.loot=Object.fromEntries(Object.entries(f.loot).map(([a,b])=>[a,Math.round(b*(1+.15*sk('loot')))]));
   if(win&&m.hero&&S.hero)S.hero.xp++;
+  if(win&&f.kind==='dragon')S.dragon=1;if(win&&f.kind==='pirates')S.pirate=1;
   if(win){m.loot=f.loot;S.foes[m.k].dead=8;S.wins++;if(f.kind==='fort')S.fortWon=1;
     say('پیروزی! تلفات: '+fa(lost)+' · غنیمت: '+lootText(f.loot))}
   else say('شکست خوردیم. تلفات: '+fa(lost)+'. با لشکر بزرگ‌تر برگرد.');
@@ -407,7 +423,16 @@ const M=[
   ['از هر نوع سرباز ۴ تا داشته باش',()=>Math.min(have('sword'),4)+Math.min(have('archer'),4)+Math.min(have('rider'),4),12,{coin:200}],
   ['جمعیت را به ۴۰ برسان',()=>pop(),40,{coin:300}],
   ['یک دشمن را شکست بده',()=>S.wins,1,{coin:200}],
-  ['دژ بارون سیاه را فتح کن',()=>S.fortWon,1,{coin:1000}]];
+  ['دژ بارون سیاه را فتح کن',()=>S.fortWon,1,{coin:1000}],
+  ['نانوایی بساز',()=>count('bakery'),1,{coin:100,wood:50}],
+  ['آهنگری بساز',()=>count('smith'),1,{coin:120,stone:50}],
+  ['لرد دهکده را استخدام کن',()=>S.hero?1:0,1,{coin:150}],
+  ['۴ تزئین در دهکده بگذار',()=>S.g.filter(c=>c&&DECO.includes(c.t)).length,4,{coin:200,stone:60}],
+  ['یک نوع سرباز را ارتقا بده',()=>Math.max(S.ulv.sword,S.ulv.archer,S.ulv.rider),2,{coin:200}],
+  ['برای لرد زره بخر',()=>S.hero?S.hero.armor||0:0,1,{coin:250}],
+  ['قلعه را به سطح ۳ برسان',()=>castleLv(),3,{coin:500}],
+  ['دزدان دریایی را شکست بده',()=>S.pirate||0,1,{coin:800,wood:200}],
+  ['اژدها را بکش',()=>S.dragon||0,1,{coin:3000,stone:500}]];
 const prize=r=>[r.coin&&fa(r.coin)+' سکه',r.wood&&fa(r.wood)+' چوب'].filter(Boolean).join(' و ');
 function checkMission(){const m=M[S.mi];if(!m||m[1]()<m[2])return;S.coin+=m[3].coin||0;S.wood+=m[3].wood||0;S.mi++;say('مأموریت انجام شد! جایزه: '+prize(m[3]));save()}
 let open_='';
@@ -415,25 +440,29 @@ function panel(name){open_=name;for(const[n,b] of [['market','mk'],['army','am']
 function fill(){
   if(open_==='foe')fillFoe();
   if(open_==='trade'){const t=S.trader,el=$('trade'),key=t?t.o+'|'+t.used:'';
-    if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML='<b>تاجر دوره‌گرد</b>';if(t)for(const i of t.o){const b=document.createElement('button');b.textContent=OFFERS[i][0];b.disabled=t.used.includes(i);b.onclick=()=>{trade(i);fill()};el.appendChild(b)}}}
+    if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML='<b>تاجر دوره‌گرد</b>';el.prepend(closeBtn());if(t)for(const i of t.o){const b=document.createElement('button');b.textContent=OFFERS[i][0];b.disabled=t.used.includes(i);b.onclick=()=>{trade(i);fill()};el.appendChild(b)}}}
   if(open_==='mood'){const m=happy();$('moodT').innerHTML='<b>رضایت مردم: '+fa(m.total)+' از ۱۰۰</b>'+m.rows.map(r=>'<div class="row q"><span>'+r[0]+'</span><span>'+(r[1]<0?'−':'+')+fa(Math.abs(r[1]))+'</span></div>').join('')+'<div>غذا (گندم + ماهی + نان) دو برابر جمعیت باشد، امتیاز کامل می‌گیری. رضایت بیشتر یعنی مالیات بیشتر.</div>'}
   if(open_==='army'){
     for(const k in U){const q=S.queue.filter(u=>u.type===k).length,lv=S.ulv[k];$('r_'+k).textContent=U[k].n+' (سطح '+fa(lv)+'): '+fa(have(k))+(q?' · در آموزش '+fa(q):'');
       $('up_'+k).textContent=lv>=3?'بالاترین سطح':'ارتقا: '+fa(UUP[lv].coin)+' سکه · '+fa(UUP[lv].weap)+' سلاح';$('up_'+k).disabled=lv>=3}
-    $('h_t').textContent=S.hero?'لرد '+S.hero.name+' · سطح '+fa(heroLv())+' · قدرت '+fa(heroPower()):'قهرمان دهکده (۱۵۰ سکه)';$('h_n').hidden=$('h_b').hidden=!!S.hero}
+    $('h_t').textContent=S.hero?'لرد '+S.hero.name+' · سطح '+fa(heroLv())+' · قدرت '+fa(heroPower()):'قهرمان دهکده (۱۵۰ سکه)';$('h_n').hidden=$('h_b').hidden=!!S.hero;$('hx').hidden=!S.hero;
+    if(S.hero){const a=S.hero.armor||0;$('h_a').textContent=a>=3?ANAME[3]+' (کامل)':'خرید '+ANAME[a+1]+': '+fa(ARMOR[a].coin)+' سکه · '+fa(ARMOR[a].weap)+' سلاح';$('h_a').disabled=a>=3;
+      $('h_p').textContent='امتیاز مهارت: '+fa(points())+' (با هر سطح یکی)';for(const k in SKILLS){$('s_'+k).textContent=SKILLS[k][0]+' '+fa(sk(k))+' · '+SKILLS[k][1];$('s_'+k).disabled=points()<1}}}
   if(open_==='quest'){const m=M[S.mi];
     $('qlist').innerHTML=(m?'<div class="q"><b>'+m[0]+'</b><br>'+fa(Math.min(m[1](),m[2]))+' از '+fa(m[2])+' · جایزه '+prize(m[3])+'</div>':'<div class="q">همه‌ی مأموریت‌ها انجام شد!</div>')
       +M.slice(S.mi+1,S.mi+3).map(n=>'<div class="q" style="opacity:.6">بعدی: '+n[0]+'</div>').join('')+'<div>'+fa(S.mi)+' از '+fa(M.length)+' انجام شده</div>'}}
 
 const cv=$('c'),x2=cv.getContext('2d');
 let W=0,H=0;
-function resize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d}
+const DPR=()=>Math.min(1.5,window.devicePixelRatio||1);
+function resize(){const r=cv.getBoundingClientRect(),d=DPR();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d}
 new ResizeObserver(resize).observe(cv);
 const iso=(x,y)=>({x:(x-y)*TW/2,y:(x+y)*TH/2});
 
 /* pixel art: everything is painted pixel by pixel into a low-res world, then scaled up without smoothing */
 const world=document.createElement('canvas');
 const wx2=world.getContext('2d');
+const ground=document.createElement('canvas'),gx2=ground.getContext('2d');let groundKey='';
 function dot(g,x,y,c,w=1,h=1){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function poly(g,p,c){
   let lo=1e9,hi=-1e9;for(let i=1;i<p.length;i+=2){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}
@@ -451,7 +480,7 @@ function outline(cn){const g=cn.getContext('2d'),im=g.getImageData(0,0,cn.width,
   g.fillStyle='#2a1c14';m.forEach(p=>g.fillRect(p[0],p[1],1,1))}
 const cache=new Map();
 /* sprite canvas is 80x80, ground center at (40,60) */
-function sprite(key,paint,line_=true){let c=cache.get(key);if(!c){c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d',{willReadFrequently:true});g.translate(72,112);paint(g);if(line_){g.setTransform(1,0,0,1,0,0);outline(c)}cache.set(key,c)}return c}
+function sprite(key,paint,line_=true){let c=cache.get(key);if(!c){c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d',{willReadFrequently:true});g.translate(72,112);paint(g);if(line_){g.setTransform(1,0,0,1,0,0);outline(c)}const f=document.createElement('canvas');f.width=c.width;f.height=c.height;f.getContext('2d').drawImage(c,0,0);c=f;cache.set(key,c)}return c}
 const put=(c,x,y)=>wx2.drawImage(c,Math.round(x)-72,Math.round(y)-112);
 
 function house(g,v,snow){
@@ -594,8 +623,9 @@ function mill(g,snow){
   poly(g,[-13,-40,0,-33,0,-58],rc[0]);poly(g,[0,-33,13,-40,0,-58],rc[1]);
   poly(g,[-7,5,-2,8,-2,-4,-7,-6],'#4a2c1a');dot(g,4,-18,'#2d3b4a',4,6);
 }
-function sails(x,y,now){
-  for(let k=0;k<4;k++){const a=now/1400+k*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
+function sails(px_,py_,now){const fr=(now/(1400*Math.PI/24)|0)%12;put(sprite('sail'+fr,g=>sailArt(g,0,-40,fr*Math.PI/24),false),px_,py_+40)}
+function sailArt(wx2,x,y,a0){
+  for(let k=0;k<4;k++){const a=a0+k*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
     const P=(r,o)=>[x+c*r-s*o,y+s*r+c*o];
     poly(wx2,[...P(7,1),...P(27,1),...P(27,9),...P(7,9)],(px,py)=>((px+py)%4===0)?'#b9a983':'#f6eed6');
     line(wx2,x,y,...P(29,0),'#4a3020',2);line(wx2,...P(7,9),...P(27,9),'#6a4528')}
@@ -710,10 +740,23 @@ function barracks(g,snow){
 }
 function wolf(g,f){g.fillStyle='rgba(20,30,10,.25)';g.fillRect(-7,1,15,3);for(const x of [-6,-3,2,5])dot(g,x,-2,'#3d3d42',2,4);
   dot(g,-7,-8-f,'#6e6e76',13,6);dot(g,-11,-10,'#55555c',5,3);dot(g,5,-12-f,'#6e6e76',6,6);dot(g,10,-10-f,'#55555c',3,3);dot(g,5,-14-f,'#3d3d42',2,2);dot(g,9,-14-f,'#3d3d42',2,2);dot(g,9,-11-f,'#ffd23f')}
+function dragon(g,f){ /* big red dragon */
+  const r='#b7282a',d='#7d1518',w='#d9563a';
+  poly(g,[-30,2,0,12,30,2,0,-8],'rgba(20,10,10,.3)');
+  poly(g,[-6,-22,-44,-48-f*6,-38,-26,-28,-30,-22,-18,-14,-24,-6,-14],d);
+  poly(g,[-18,-4,-40,-2,-46,-14,-36,-8,-16,-14],r);poly(g,[-46,-14,-52,-22,-40,-18],d);
+  poly(g,[-20,-4,-8,-24,10,-24,20,-8,8,2,-10,2],r);poly(g,[-8,-4,4,-14,16,-8,8,2],'#e8b04a');
+  for(const x of [-14,8]){dot(g,x,-2,d,8,9);dot(g,x,6,'#f4ecd8',9,2)}
+  poly(g,[8,-20,18,-40,28,-42,22,-22],r);poly(g,[16,-44,30,-48,40,-38,32,-32,18,-34],r);
+  dot(g,28,-44,'#ffd23f',4,3);line(g,20,-44,14,-54,'#f4ecd8',2);line(g,26,-47,24,-57,'#f4ecd8',2);
+  poly(g,[0,-22,30,-58-f*6,32,-38,24,-40,20,-28,14,-34,6,-18],w);line(g,0,-22,30,-58-f*6,d,2);
+  for(let k=0;k<5;k++)poly(g,[-14+k*6,-23,-11+k*6,-30,-8+k*6,-23],'#e8b04a')}
 function soldier(g,type,f,e,lv){
   if(lv>1){soldier(g,type,f,e);const y=type==='rider'?-22-f:-14-f,m=lv>2?'#f6c945':'#e8eef2';
     dot(g,-2,y-1,m,6,3);dot(g,0,y-4,lv>2?'#c8362c':'#5fb0d6',2,3);dot(g,type==='rider'?-2:-3,type==='rider'?-13-f:-6-f,m,type==='rider'?6:7,2);return}
   if(type==='wolf')return wolf(g,f);
+  if(type==='dragon')return dragon(g,f);
+  if(type==='pirate'){soldier(g,'sword',f,true);dot(g,-3,-15-f,'#c8362c',7,4);dot(g,4,-12-f,'#c8362c',3,2);dot(g,1,-11-f,'#111',3,2);return}
   g.fillStyle='rgba(20,30,10,.25)';g.fillRect(-6,1,13,3);
   if(type==='rider'){
     for(const x of [-7,-4,3,6])dot(g,x,-3,'#4a2e1c',2,6);
@@ -749,7 +792,7 @@ function mine(g,snow,iron){
   for(const[x,y] of [[11,2],[15,3],[18,6],[13,5]])dot(g,x,y,iron?'#b5603a':'#c9c5ba',4,4);
   if(iron){for(const[x,y] of [[-18,-10],[10,-18],[16,-6],[-4,-23]])dot(g,x,y,'#c8693c',3,2)}
 }
-const LIGHTS={bakery:[[-10,-4],[9,-7]],smith:[[0,-3]],h1:[[-15,-6],[10,-6]],h2:[[-16,-15],[-5,-9],[7,-14],[18,-20]],h3:[[-19,-19],[-11,-15],[14,-10],[23,-25]],church:[[15,-8],[23,-12],[-22,-40]],barracks:[[-8,0],[18,-4]],castle:[[-14,-16],[-6,-12],[7,-14],[15,-18],[-25,10],[20,12]],mill:[[6,-15]],market:[[-10,-8],[12,-3]],fisher:[[-1,-5]],quarry:[[-5,-6]],iron:[[-5,-6]],wall:[[0,-20]]};
+const LIGHTS={plaza:[[-21,-16],[23,-16]],bakery:[[-10,-4],[9,-7]],smith:[[0,-3]],h1:[[-15,-6],[10,-6]],h2:[[-16,-15],[-5,-9],[7,-14],[18,-20]],h3:[[-19,-19],[-11,-15],[14,-10],[23,-25]],church:[[15,-8],[23,-12],[-22,-40]],barracks:[[-8,0],[18,-4]],castle:[[-14,-16],[-6,-12],[7,-14],[15,-18],[-25,10],[20,12]],mill:[[6,-15]],market:[[-10,-8],[12,-3]],fisher:[[-1,-5]],quarry:[[-5,-6]],iron:[[-5,-6]],wall:[[0,-20]]};
 function night(g,list){const d=dark();if(d<=0)return;
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(12,18,62,'+(.62*d)+')';g.fillRect(-N*TW,-400,N*TW*2,N*TH+900);
   g.globalCompositeOperation='lighter';
@@ -785,6 +828,11 @@ const yardColor=(x,y)=>S.season===3?(noise(x>>1,y)>.8?'#c4cdd0':'#dde4e6'):noise
 function yardFence(g,x,y){const c=[iso(x,y),iso(x+3,y),iso(x+3,y+3),iso(x,y+3)];
   for(let e=0;e<4;e++){const a=c[e],b=c[(e+1)%4];line(g,a.x,a.y-4,b.x,b.y-4,'#80562f');for(let k=0;k<9;k++){const px=a.x+(b.x-a.x)*k/9,py=a.y+(b.y-a.y)*k/9;dot(g,px-1,py-7,'#5a3a24',2,8);dot(g,px-1,py-7,'#d2a56c',2,1)}}}
 function camp(g,kind,dead){ /* anchor = centre of the 3x3 ground */
+  if(kind==='dragon'){for(const[x,y,w,h] of [[-44,-6,16,34],[-22,-22,18,26],[22,-20,16,30],[46,-4,14,22]])poly(g,[x-w,y,x,y+8,x+w,y-2,x+3,y-h,x-5,y-h+6],(a,b)=>noise(a>>2,b>>2)>.55?'#6d5a55':'#4f403d');
+    for(let k=0;k<50;k++)dot(g,-30+rnd(k)*60,-2+rnd(k+70)*18,k%5?'#f4c542':'#fff2b0',4,3);for(const x of [-34,30])dot(g,x,12,'#e8e2d0',9,3);return}
+  if(kind==='pirates'){const c=dead?'#5a5650':'#2b2b30';
+    poly(g,[-44,-10,-34,4,10,4,26,-14,8,-8,-30,-8],'#6d482a');line(g,-10,-8,-10,-58,'#4a3020',3);poly(g,[-8,-56,20,-42,-8,-24],c);dot(g,-2,-44,'#f4ecd8',7,6);dot(g,0,-38,'#f4ecd8',3,3);dot(g,-9,-64,c,10,6);
+    poly(g,[12,8,28,16,28,-6],'#9d8a66');poly(g,[28,16,44,8,28,-6],'#7d6c4e');for(const[x,y] of [[-20,14],[-6,18]]){dot(g,x,y,'#8a5e38',9,9);dot(g,x,y+3,'#3a2a1c',9,2)}return}
   const tent=(x,y,c,d)=>{poly(g,[x-18,y,x,y+9,x,y-22],dead?'#5a5650':c);poly(g,[x,y+9,x+18,y,x,y-22],dead?'#3f3c38':d);poly(g,[x-4,y+7,x+3,y+6,x,y-6],'#1c130e');line(g,x,y-22,x,y-27,'#4a3020')};
   if(kind==='camp'){tent(-26,-12,'#c9b48a','#9d8a66');tent(18,-22,'#8b4a6a','#66334c')}
   if(kind==='village'){g.save();g.translate(-30,-8);house(g,1,false);g.restore();g.save();g.translate(14,-26);house(g,0,false);g.restore()}
@@ -804,7 +852,7 @@ function clash(g,p,q,now,mine,theirs,bows){
   for(let k=0;k<14;k++){const t=(now/300+k/14)%1;dot(g,p.x+Math.sin(k*7)*30*t,p.y-10+Math.cos(k*5)*18*t,k%3?'#d8c9a2':'#fff27a',3,3)}
   for(const[v,c,dy] of [[mine,'#4fd07a',-48],[theirs,'#e2483d',-39]]){dot(g,p.x-25,p.y+dy,'#1c130e',50,7);dot(g,p.x-24,p.y+dy+1,c,Math.max(0,Math.round(48*v)),5)}}
 const p0=(x,y)=>iso(x,y);
-function heroDraw(g,x,y,f){put(sprite('hero'+f,g=>{soldier(g,'rider',f,false,3);poly(g,[-4,-16-f,-13,-5,-6,-4,-2,-10],'#d9a520');dot(g,-3,-26-f,'#f6c945',8,3);dot(g,-3,-28-f,'#f6c945',2,2);dot(g,0,-29-f,'#f6c945',2,3);dot(g,3,-28-f,'#f6c945',2,2)}),x,y);
+function heroDraw(g,x,y,f){const ar=S.hero.armor||0;put(sprite('hero'+f+ar,g=>{soldier(g,'rider',f,false,ar<2?2:ar);poly(g,[-4,-16-f,-13,-5,-6,-4,-2,-10],['#7a4d2b','#8d99a6','#35618f','#c8362c'][ar]);if(ar){dot(g,-2,-15-f,['','#8d99a6','#dfe6ea','#f6c945'][ar],6,6)}dot(g,-3,-26-f,'#f6c945',8,3);dot(g,-3,-28-f,'#f6c945',2,2);dot(g,0,-29-f,'#f6c945',2,3);dot(g,3,-28-f,'#f6c945',2,2)}),x,y);
   g.font='bold 9px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';const n=S.hero.name,w=g.measureText(n).width+8;g.fillStyle='rgba(43,33,24,.85)';g.fillRect(x-w/2,y-48,w,12);g.fillStyle='#ffe28a';g.fillText(n,x,y-39)}
 function cart(g){poly(g,[-18,2,0,11,22,0,4,-9],'rgba(20,30,10,.25)');poly(g,[-16,-6,2,3,2,-9,-16,-18],'#8a5e38');poly(g,[2,3,16,-4,16,-16,2,-9],'#6d482a');
   poly(g,[-18,-18,0,-9,6,-30,-10,-36],(x,y)=>((x+80)/5|0)%2?'#c8362c':'#f4ecd8');poly(g,[0,-9,18,-18,6,-30],'#a82c25');
@@ -831,6 +879,16 @@ function smith(g,snow){
   dot(g,-20,-46,'#77736a',8,22);line(g,-21,-46,-11,-46,'#33302b',2);dot(g,-3,-6,'#ff7a1f',7,7);dot(g,-1,-4,'#ffd23f',3,3);
   dot(g,8,5,'#4a2e1c',7,6);dot(g,5,1,'#55606a',13,4);dot(g,3,2,'#55606a',3,2);
   line(g,23,-2,23,-16,'#dfe6ea');dot(g,21,-4,'#5a3a24',5,2);line(g,26,0,26,-14,'#dfe6ea')}
+const flags=(g,pts)=>{for(const[x,y,c] of pts){dot(g,x,y,'#3f7d3a',2,3);dot(g,x-1,y-2,c,4,3)}};
+function statue(g,snow){poly(g,[-14,0,0,7,14,0,0,-7],'rgba(20,30,10,.3)');poly(g,[-9,-3,0,2,0,-12,-9,-17],'#c4beae');poly(g,[0,2,9,-3,9,-17,0,-12],'#979287');poly(g,[-9,-17,0,-12,9,-17,0,-22],snow?'#fff':'#e0dccf');
+  const a='#c9a23f',b='#8f7026';dot(g,-5,-30,b,4,11);dot(g,1,-30,a,4,11);dot(g,-5,-42,a,11,13);dot(g,-3,-49,a,7,7);dot(g,-3,-52,b,7,3);line(g,7,-38,11,-58,'#e8d27a',2);line(g,4,-40,9,-40,a,3);dot(g,-9,-41,b,4,10)}
+function fountain(g,snow){poly(g,[-24,0,0,12,24,0,0,-12],'#b9b4a6');poly(g,[-24,0,0,12,0,16,-24,4],'#8c877c');poly(g,[0,12,24,0,24,4,0,16],'#6f6b63');poly(g,[-18,0,0,9,18,0,0,-9],snow?'#bfe0ee':'#4fa0c4');
+  dot(g,-3,-20,'#a5a094',6,22);poly(g,[-10,-20,0,-15,10,-20,0,-25],'#d6d1c3');dot(g,-1,-30,'#a5a094',3,9)}
+function garden(g,snow){poly(g,[0,-15,30,0,0,15,-30,0],snow?'#dfe7ea':'#6f9a3f');poly(g,[0,-9,18,0,0,9,-18,0],snow?'#c9c2b6':'#7a5232');
+  if(!snow)for(let k=0;k<26;k++){const u=rnd(k+3),v=rnd(k+40),x=(u-v)*17,y=(u+v-1)*8;flags(g,[[x|0,y|0,['#e2566a','#f4d35e','#fff','#b06ad0'][k%4]]])}
+  for(const[x,y] of [[-24,0],[24,0],[0,-12],[0,12]]){poly(g,[x-5,y,x,y+3,x+5,y,x,y-9],snow?'#e8f0f2':'#2f6b33')}}
+function plaza(g,snow){poly(g,[0,-16,32,0,0,16,-32,0],(x,y)=>{const d=Math.abs(x)/2+Math.abs(y);return snow?(d%6<2?'#b9c2c4':'#dbe1e2'):d<4?'#c8553d':d%6<2?'#8b8069':'#d8ccab'});
+  for(const x of [-22,22]){dot(g,x,-14,'#3d3d42',2,15);dot(g,x-2,-19,'#ffd76a',6,5);dot(g,x-2,-21,'#3d3d42',6,2)}}
 function moveFolk(dt){
   const houses=[],jobs=[];
   S.g.forEach((c,i)=>{if(!c)return;const p=[i%N,Math.floor(i/N)];if(c.t==='house')for(let k=0;k<(c.lv||1);k++)houses.push(p);if(['farm','pasture','lumber','fisher','quarry','iron','bakery','smith'].includes(c.t))jobs.push(p)});
@@ -846,19 +904,20 @@ function moveFolk(dt){
 }
 const flakes=Array.from({length:90},(_,i)=>[rnd(i),rnd(i+99)]);
 function draw(now){
-  const d=window.devicePixelRatio||1,g=wx2,season=S.season,snow=season===3,sn=snow?1:0;
+  const d=DPR(),g=wx2,season=S.season,snow=season===3,sn=snow?1:0;
   const z=cam.z;
   if(follow&&S.march){const m=S.march,p=m.path[Math.max(0,Math.min(m.path.length-1,Math.round(m.d)))];jump(p[0],p[1])}
   {const cx=Math.max(-N*TW/2,Math.min(N*TW/2,-cam.x/z)),cy=Math.max(0,Math.min(N*TH,-cam.y/z+N*TH/2));cam.x=-cx*z;cam.y=-(cy-N*TH/2)*z}
   const vw=Math.ceil(W/z)+3,vh=Math.ceil(H/z)+3,ox=Math.floor(-(W/2+cam.x)/z),oy=Math.floor(-(H/2+cam.y)/z+N*TH/2);
   if(world.width!==vw||world.height!==vh){world.width=vw;world.height=vh}
   const seen=(p,m=150)=>p.x>ox-m&&p.x<ox+vw+m&&p.y>oy-m&&p.y<oy+vh+m;
-  g.clearRect(0,0,vw,vh);g.save();g.translate(-ox,-oy);
+  const key=[ox,oy,vw,vh,season,S.size,now/500|0].join();
+  if(key!==groundKey){groundKey=key;if(ground.width!==vw||ground.height!==vh){ground.width=vw;ground.height=vh}
+  const g=gx2;g.clearRect(0,0,vw,vh);g.save();g.translate(-ox,-oy);
   const e=iso(N,0),s=iso(N,N),w=iso(0,N);
   const dirt=base=>(x,y)=>noise(x>>2,y>>1)>.8?'#8d877a':noise(x,y)>.7?'#7a5232':base;
   poly(g,[w.x,w.y,s.x,s.y,s.x,s.y+26,w.x,w.y+26],dirt('#69442a'));poly(g,[s.x,s.y,e.x,e.y,e.x,e.y+26,s.x,s.y+26],dirt('#543520'));
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=iso(x,y);if(!seen(p,80))continue;if(isRiver(x,y)){g.drawImage(waterTile(x,y,(now/450|0)%3,season),p.x-32,p.y-1);
-      if(noise(x,y)>.8&&!snow){const t=(now/2600+noise(y,x))%1;if(t<.25){const j=Math.sin(t*4*Math.PI);dot(g,p.x-3+t*24,p.y+16-j*9,'#d8e6ea',5,3);dot(g,p.x-5+t*24,p.y+16-j*9,'#8aa9b5',2,3)}}}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=iso(x,y);if(!seen(p,80))continue;if(isRiver(x,y)){g.drawImage(waterTile(x,y,(now/450|0)%3,season),p.x-32,p.y-1);}
     else g.drawImage(tile(season,(noise(x,y)*6)|0,owned(x,y)),p.x-32,p.y)}
   S.g.forEach((c,i)=>{if(!c)return;const x=i%N,y=Math.floor(i/N),p=iso(x,y);if(!seen(p,240))return;
     if(isRoad(c)){if(c.road&&!['tree','wall'].includes(c.t))g.drawImage(paveTile(season,(noise(x,y)*4)|0),p.x-32,p.y-1);
@@ -866,6 +925,8 @@ function draw(now){
     if(c.t==='barracks'){flat(g,[[x+.05,y+.05],[x+2.95,y+.05],[x+2.95,y+2.95],[x+.05,y+2.95]].map(q=>q),yardColor);yardFence(g,x,y)}});
   const a=Math.floor((N-S.size)/2),b=a+S.size,c=[iso(a,a),iso(b,a),iso(b,b),iso(a,b)];
   for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4],n=S.size*3;for(let k=0;k<n;k++){const x=p.x+(q.x-p.x)*k/n,y=p.y+(q.y-p.y)*k/n;dot(g,x-1,y-4,'#6a4528',2,5);dot(g,x-1,y-4,'#f0d9a0',2,1)}}
+  g.restore()}
+  g.clearRect(0,0,vw,vh);g.drawImage(ground,0,0);g.save();g.translate(-ox,-oy);
   const list=[],lights=[];
   for(let y=0;y<N;y++)for(let x=10;x<19;x++)if(isMtn(x,y)&&seen(iso(x,y))){const v=Math.max(0,Math.min(3,16-x+((noise(x,y)*2)|0))),p=iso(x+.5,y+.5);list.push({z:x+y+1,f:()=>put(sprite('mt'+v+sn,g=>mountain(g,v,snow),false),p.x,p.y)})}
   S.g.forEach((c,i)=>{if(!c||c.t==='road'||c.t==='part'||c.t==='foe')return;const gx=i%N,gy=Math.floor(i/N),p=iso(gx+.5,gy+.5);if(!seen(p))return;list.push({z:c.t==='castle'?gx+gy+2.4:gx+gy+1,f:()=>{
@@ -882,6 +943,10 @@ function draw(now){
     if(c.t==='church')put(sprite('ch'+sn,g=>church(g,snow)),p.x,p.y);
     if(c.t==='mill'){put(sprite('mi'+sn,g=>mill(g,snow)),p.x,p.y);sails(p.x-3,p.y-37,now)}
     if(c.t==='market')put(sprite('mk',stall),p.x,p.y);
+    if(c.t==='statue')put(sprite('st'+sn,g=>statue(g,snow)),p.x,p.y);
+    if(c.t==='garden')put(sprite('gd'+sn,g=>garden(g,snow),false),p.x,p.y);
+    if(c.t==='plaza')put(sprite('pz'+sn,g=>plaza(g,snow),false),p.x,p.y);
+    if(c.t==='fountain'){put(sprite('fn'+sn,g=>fountain(g,snow)),p.x,p.y);if(!snow)for(let k=0;k<8;k++){const t=(now/900+k/8)%1,dir=k%2?1:-1;dot(g,p.x+dir*(3+k%3*3)*t*1.6,p.y-30-Math.sin(t*Math.PI)*9+t*30,'#d8f2ff',2,3)}}
     if(c.t==='bakery'){put(sprite('by'+sn,g=>bakery(g,snow)),p.x,p.y);for(let k=0;k<4;k++){const t=(now/1800+k/4)%1;g.globalAlpha=(1-t)*.7;dot(g,p.x+15+t*9,p.y-50-t*22,'#f4efe2',3+t*5|0,3+t*4|0)}g.globalAlpha=1}
     if(c.t==='smith'){put(sprite('sm'+sn,g=>smith(g,snow)),p.x,p.y);for(let k=0;k<4;k++){const t=(now/2400+k/4)%1;g.globalAlpha=(1-t)*.6;dot(g,p.x-16+t*10,p.y-48-t*24,'#6b6b6b',3+t*5|0,3+t*4|0)}g.globalAlpha=1;if((now/500|0)%2)for(let k=0;k<4;k++)dot(g,p.x+8+rnd(k+(now/120|0))*10,p.y-4+rnd(k*3+(now/120|0))*8,'#ffd23f',2,2)}
     if(c.t==='lumber')put(sprite('l'+sn,g=>lumber(g,snow)),p.x,p.y);
@@ -897,7 +962,7 @@ function draw(now){
     list.push({z:f.x+f.y+1.6,f:()=>{put(sprite('cp'+f.kind+(info.dead?1:0),g=>camp(g,f.kind,info.dead),false),c.x,c.y);if(!info.dead){lights.push([c.x,c.y+10])}}});
     const bf=S.march&&S.march.k===k&&S.march.phase==='fight'?S.march.fight:null,gone=bf?Math.round(bf.foe*progress(bf)):0;
     let n=0;for(const t in info.army)for(let j=0;j<info.army[t]&&n<20;j++,n++){if(n<gone){const q=iso(f.x+.35+(n%5)*.57,f.y+1.75+Math.floor(n/5)*.38);list.push({z:f.x+f.y+2,f:()=>fallen(g,q.x,q.y,true)});continue}const x=f.x+.35+(n%5)*.57,y=f.y+1.75+Math.floor(n/5)*.38,fr=((now/600+n*.4)|0)%2;
-      list.push({z:x+y,f:()=>{const p=iso(x,y);put(sprite('e'+t+fr,g=>soldier(g,t,fr,true)),p.x,p.y)}})}
+      list.push({z:x+y,f:()=>{const p=iso(x,y);put(sprite('e'+t+fr,g=>soldier(g,t,fr,true)),p.x,p.y);if(t==='dragon'&&(now/1000|0)%3===0)for(let k=0;k<14;k++){const u=(now/400+k/14)%1;dot(g,p.x+40+u*34,p.y-38+u*16+Math.sin(k*9)*9*u,u<.4?'#fff2a0':u<.7?'#ff9a2e':'#d9432e',5,4)}}})}
     const top=iso(f.x+.5,f.y+.5);list.push({z:999,f:()=>{dot(g,top.x-1,top.y-84,'#4a3020',2,18);poly(g,[top.x+1,top.y-84,top.x+18,top.y-79,top.x+1,top.y-74],info.dead?'#2f6b57':'#c8362c')}})});
   const M_=S.march;
   if(M_){const P=M_.path,at=v=>{v=Math.max(0,Math.min(P.length-1,v));const i=Math.floor(v),a=P[i],b=P[Math.min(P.length-1,i+1)],t=v-i;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
@@ -987,10 +1052,10 @@ function hud(){
   $('land').disabled=big||S.coin<landCost();
 }
 const landCost=()=>(S.size-8)*40;
-const CATS=[['دهکده',['house','farm','pasture','church','market','mill','tree']],['تولید',['lumber','quarry','iron','fisher','bakery','smith']],['دفاع',['wall','gate','barracks','castle']],['ابزار',['road','upgrade','move','remove']]];
+const CATS=[['دهکده',['house','farm','pasture','church','market','mill','tree']],['تولید',['lumber','quarry','iron','fisher','bakery','smith']],['دفاع',['wall','gate','barracks','castle']],['تزئینی',['statue','fountain','garden','plaza']],['ابزار',['road','upgrade','move','remove']]];
 let cat=0;
 function paintIcon(g,k){
-  const P={house:g=>house(g,0,false),farm:g=>farm(g,4,1),pasture:g=>{pastureBack(g,false);sheep(g,0,0);pastureFront(g)},church:g=>church(g,false),market:stall,mill:g=>{mill(g,false);for(const[a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])line(g,-3,-37,-3+a*20,-37+b*20,'#f6eed6',4)},tree:g=>tree(g,0,1),
+  const P={statue:g=>statue(g,false),fountain:g=>fountain(g,false),garden:g=>garden(g,false),plaza:g=>plaza(g,false),house:g=>house(g,0,false),farm:g=>farm(g,4,1),pasture:g=>{pastureBack(g,false);sheep(g,0,0);pastureFront(g)},church:g=>church(g,false),market:stall,mill:g=>{mill(g,false);for(const[a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])line(g,-3,-37,-3+a*20,-37+b*20,'#f6eed6',4)},tree:g=>tree(g,0,1),
     lumber:g=>lumber(g,false),quarry:g=>mine(g,false,false),iron:g=>mine(g,false,true),fisher:g=>fisher(g,false,1),bakery:g=>bakery(g,false),smith:g=>smith(g,false),
     wall:g=>wall(g,5,false,false),gate:g=>wall(g,5,true,false),barracks:g=>barracks(g,false),castle:g=>castle(g,false,1),
     road:g=>{poly(g,[0,-16,32,0,0,16,-32,0],(x,y)=>{const xx=x+64+(((y+64)/4|0)%2)*4;return (y+64)%4===0||xx%8===0?'#7d7258':noise(xx/8|0,(y+64)/4|0)>.5?'#cdbf9c':'#a2977c'})},
@@ -1028,7 +1093,11 @@ $('mp').onclick=()=>panel(open_==='map'?'':'map');
 $('mini').onclick=e=>{const r=$('mini').getBoundingClientRect(),px=(e.clientX-r.left)*118/r.width-59,py=(e.clientY-r.top)*60/r.height-1,d=px/1.2,s=py/.6;follow=false;jump((s+d)/2,(s-d)/2)};
 $('tut_n').onclick=()=>{S.tut++;tutorial();save()};$('tut_s').onclick=()=>{S.tut=99;tutorial();save()};
 {const r=document.createElement('div');r.className='row q';r.innerHTML='<span id="h_t"></span><input id="h_n" maxlength="14" placeholder="اسم لرد" aria-label="اسم لرد"><button id="h_b">استخدام</button>';$('army').appendChild(r)}
+{const x=document.createElement('div');x.id='hx';x.className='row q';x.innerHTML='<button id="h_a"></button><span id="h_p"></span>';for(const k in SKILLS){const b=document.createElement('button');b.id='s_'+k;b.onclick=()=>{if(points()<1)return;S.hero.sk=S.hero.sk||{};S.hero.sk[k]=sk(k)+1;beep('up');save();hud()};x.appendChild(b)}$('army').appendChild(x)}
+$('h_a').onclick=()=>{const a=S.hero.armor||0;if(a>=3)return;const c=ARMOR[a];if(S.coin<c.coin||S.weap<c.weap)return say('سکه یا سلاح کافی نداری (سلاح از آهنگری).');S.coin-=c.coin;S.weap-=c.weap;S.hero.armor=a+1;beep('up');say(ANAME[a+1]+' پوشید!');save();hud()};
 $('h_b').onclick=()=>{const n=$('h_n').value.trim();if(!n)return say('اول یک اسم بنویس.');if(S.hero)return;if(S.coin<150)return say('۱۵۰ سکه لازم داری.');S.coin-=150;S.hero={name:n,xp:0};beep('up');say('لرد '+n+' به دهکده پیوست!');save();hud()};
+const closeBtn=()=>{const b=document.createElement('button');b.className='close';b.textContent='بستن ✕';b.onclick=()=>{panel('');hud()};return b};
+for(const n of ['market','army','quest','mood','map'])$(n).prepend(closeBtn());
 $('festb').onclick=()=>{holdFest(false);hud()};$('tbtn').onclick=()=>{panel('trade');hud()};
 $('pop_b').onclick=()=>{const p=popQ.shift();if(p)p.fn();showPop();hud();save()};
 let armed=0;
@@ -1046,7 +1115,7 @@ cv.onpointerup=e=>{if(pts.size===1&&moved<10){const r=cv.getBoundingClientRect()
 cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.1:.9)};
 
-S=load()||fresh();showCat(0);hud();resize();{const st=S.stamp||0;away(st);cloudLoad(st)}
+S=load()||fresh();patch();showCat(0);hud();resize();{const st=S.stamp||0;away(st);cloudLoad(st)}
 setTimeout(daily,1500);
 setInterval(()=>{if(!document.hidden)save()},15000);
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else{away(hiddenAt);hiddenAt=0;daily()}});
@@ -1054,6 +1123,7 @@ cam.z=1.3;
 say('گندم‌زار و خانه بساز. گندم تا قبل از زمستان خودش برداشت می‌شود.');
 let last=performance.now(),acc=0;
 function loop(now){
+  if(now-last<30)return requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){tick(dt*speed);moveFolk(dt*speed)}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;
