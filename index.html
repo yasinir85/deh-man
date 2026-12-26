@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>[hidden]{display:none!important}body{margin:0}</style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script data-goatcounter="https://yasinzeinali.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <script>try{const t=window.Telegram.WebApp;t.ready();t.expand();t.disableVerticalSwipes&&t.disableVerticalSwipes()}catch(e){}</script>
@@ -462,7 +463,7 @@ const iso=(x,y)=>({x:(x-y)*TW/2,y:(x+y)*TH/2});
 /* pixel art: everything is painted pixel by pixel into a low-res world, then scaled up without smoothing */
 const world=document.createElement('canvas');
 const wx2=world.getContext('2d');
-const ground=document.createElement('canvas'),gx2=ground.getContext('2d');let groundKey='';
+const ground=document.createElement('canvas'),gx2=ground.getContext('2d');let groundKey='',gox=0,goy=0;
 function dot(g,x,y,c,w=1,h=1){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function poly(g,p,c){
   let lo=1e9,hi=-1e9;for(let i=1;i<p.length;i+=2){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}
@@ -775,12 +776,23 @@ function dark(){const p=(S.clock%DAY)/DAY,s=(a,b)=>Math.max(0,Math.min(1,(p-a)/(
 function paveTile(season,v){return canvas64('pv'+season+v,g=>{const snow=season===3;
   flat(g,[[0,0],[1,0],[1,1],[0,1]],(x,y)=>{const row=(y+64)/4|0,xx=x+64+(row%2)*4;if((y+64)%4===0||xx%8===0)return snow?'#9aa3a5':'#7d7258';
     const n=noise((xx/8|0)+v*9,row);return snow?(n>.5?'#d5dbdc':'#c1c9cb'):n>.66?'#cdbf9c':n>.33?'#b7aa8a':'#a2977c'})})}
-function mountain(g,v,snow){
-  const h=34+v*11,ax=(v%2?6:-6);
-  poly(g,[-36,0,0,18,ax,-h],(x,y)=>(y<-h+14+noise(x>>1,0)*6)||(snow&&noise(x,y)>.45)?'#f4f8fa':noise(x>>2,(y+(x>>1))>>2)>.7?'#a8a396':'#8b867b');
-  poly(g,[0,18,36,0,ax,-h],(x,y)=>(y<-h+14+noise(x>>1,1)*6)||(snow&&noise(x,y)>.6)?'#c9d8e0':noise(x>>2,(y-(x>>1))>>2)>.7?'#6c685f':'#59554e');
-  line(g,ax,-h,0,18,'#706c63');
-  for(let k=0;k<6;k++)dot(g,-24+rnd(k+v*7)*44,-2+rnd(k*5+v)*10,k%2?'#5f7f3a':'#4a6e32',4,3);
+function mountain(g,v,snow,t=0){
+  const h=[22,31,42,52][v]+[0,4,-5][t],ax=[-7,8,0][t];
+  const L=[[[-22,-.46],[-15,-.4]],[[-26,-.28],[-13,-.66],[-8,-.6]],[[-24,-.55],[-14,-.78],[-8,-.66]]][t];
+  const R=[[[15,-.6],[22,-.63]],[[19,-.55],[27,-.22]],[[9,-.74],[18,-.7],[27,-.3]]][t];
+  const P=a=>a.flatMap(([x,f])=>[x,Math.round(f*h)]);
+  const green=v<2,cap=v>1?-h*.66:-999;
+  const face=(lit)=>(x,y)=>{
+    if(y<cap+noise(x>>2,t*5+lit)*9||(snow&&noise(x>>1,y>>1)>(lit?.3:.5)))return lit?'#f4f8fa':'#c5d5de';
+    if(green&&!snow&&y>-h*.34+noise(x>>2,v)*9-4)return noise(x>>1,y>>1)>.65?(lit?'#6f9a46':'#4d7436'):(lit?'#5f8a3c':'#42662f');
+    const n=noise(x>>2,(y+(lit?x>>1:-(x>>1)))>>2);
+    return lit?(n>.7?'#aba597':n<.2?'#7f7a6f':'#938d81'):(n>.7?'#6d695f':n<.2?'#4e4a44':'#5d5952')};
+  poly(g,[-36,0,...P(L),ax,-h,2,Math.round(-h*.3),0,18],face(1));
+  poly(g,[0,18,2,Math.round(-h*.3),ax,-h,...P(R),36,0],face(0));
+  line(g,ax,-h,2,-h*.3|0,'#b9b3a5');line(g,2,-h*.3|0,0,18,'#6c685f');
+  for(let k=0;k<(green?7:3);k++){const x=-26+rnd(k+v*7+t*13)*50|0,y=-1+rnd(k*5+v+t)*11-Math.abs(x)*.12|0;
+    poly(g,[x-4,y,x+4,y,x,y-11],snow?'#7f9a92':'#2f5e34');poly(g,[x,y-11,x+4,y,x,y],snow?'#5d7a74':'#234a29');if(snow)dot(g,x-1,y-10,'#f4f8fa',2,3)}
+  for(const[x,y] of [[-25,4],[18,8]]){dot(g,x,y-t,'#8b877d',5,3);dot(g,x,y-t,snow?'#fff':'#bdbab0',3,1)}
 }
 function mine(g,snow,iron){
   poly(g,[-26,2,0,16,28,1,2,-11],'rgba(20,20,20,.3)');
@@ -809,6 +821,31 @@ function music(dt){if(!sound)return;if((sndT+=dt)<.34)return;sndT=0;const f=TUNE
   if(f)tone(n?f/2:f,.7,'triangle',.05);if(note%8===1)tone(n?73:147,1.6,'sine',.05);
   if(!n&&Math.random()<.07){const b=2200+Math.random()*900;tone(b,.09,'sine',.025,0,b*1.3);tone(b,.09,'sine',.025,.13,b*1.2)}
   if(n&&Math.random()<.4)for(let i=0;i<3;i++)tone(4200,.03,'sine',.012,i*.06)}
+/* terrain dressing: soft meadow patches and small scenery on empty cells */
+function patch_(season,k){return sprite2('pc'+season+k,192,96,g=>{const C=[['#b4d865','#4f8434'],['#c4d25a','#5c7d2c'],['#d6b64c','#8a6a2a'],['#ffffff','#b9ccd6']][season][k];
+  for(let y=0;y<96;y+=2)for(let x=0;x<192;x+=2){const d=Math.hypot((x-96)/96,(y-48)/48)+(noise(x>>3,(y>>2)+k*31)-.5)*.5;
+    if(d<.92&&noise(x+k*7,y)>d*.8+.12){g.fillStyle=C;g.fillRect(x,y,2,2)}}})}
+function sprite2(key,w,h,paint){let c=cache.get(key);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));cache.set(key,c)}return c}
+function decor(kind,season){return sprite2('dc'+kind+'_'+season,40,32,g=>{g.translate(20,24);const snow=season===3;
+  const shade=w=>{g.fillStyle='rgba(20,35,10,.25)';g.beginPath();g.ellipse(1,1,w,w*.4,0,0,7);g.fill()};
+  if(kind===0){const C=snow?[]:[['#fff','#f7d84a','#ff9ac0'],['#e2566a','#fff','#8f7be0'],['#f0b33c','#e2661f','#c8553d']][season];
+    for(let k=0;k<7;k++){const x=-9+rnd(k+2)*18|0,y=-4+rnd(k*3+1)*7|0;dot(g,x,y-2,snow?'#8a7a5c':'#3f7d3a',1,4);if(!snow){dot(g,x-1,y-4,C[k%3],3,3);dot(g,x,y-3,'#ffe27a')}}}
+  if(kind===1){shade(10);const P=snow?['#f4f8fa','#d5e3ea','#8b9a92']:[['#8cc04a','#5b9436','#3b6b2a'],['#7aae3e','#4d832c','#2f5a24'],['#e0a036','#b8661f','#80421c']][season];
+    for(const[x,y,r] of [[-5,-3,6],[5,-3,6],[0,-7,7]])for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j*1.4<=r*r)dot(g,x+i,y+j,j<-r*.3?P[0]:j>r*.35?P[2]:noise(i+x,j+y)>.8?P[0]:P[1]);
+    if(season===1||season===2)for(const[x,y] of [[-6,-4],[2,-8],[5,-2]])dot(g,x,y,'#c8362c',2,2)}
+  if(kind===2){shade(9);for(const[x,y,w,h] of [[-3,-6,11,7],[5,-2,7,5]]){poly(g,[x-w/2,y+2,x-w/3,y-h/2,x+w/4,y-h/2-1,x+w/2,y+1,x+w/3,y+h/2,x-w/3,y+h/2],'#928e84');dot(g,x-w/3,y-h/2,snow?'#fff':'#c5c2b8',w*.6,2);dot(g,x-w/3,y+h/2-2,'#66635b',w*.6,2)}}
+  if(kind===3){for(let k=0;k<9;k++){const x=-10+k*2.4|0,h=5+rnd(k+5)*7|0;line(g,x,2+(k%3),x+(k%2?2:-2),2-h,snow?'#a89a76':season===2?'#b08a3a':'#4f8a30',1);if(k%3===0)dot(g,x+(k%2?1:-2),1-h,snow?'#fff':season===2?'#e0c070':'#b7d670',2,2)}}
+  if(kind===4){shade(8);for(const[x,y,w] of [[-4,0,9],[5,2,6]]){dot(g,x-1,y-6,'#e9dfc8',3,6);poly(g,[x-w/2,y-5,x-w/4,y-10,x+w/4,y-10,x+w/2,y-5],snow?'#f4f8fa':'#c8412f');dot(g,x-2,y-9,'#fff',2,2);dot(g,x+1,y-7,'#fff')}}
+  if(kind===5){shade(10);poly(g,[-7,-7,-7,1,0,4,7,1,7,-7],'#7a5232');dot(g,-3,-5,'#5a3a24',1,7);dot(g,3,-4,'#5a3a24',1,6);
+    poly(g,[-7,-7,0,-11,7,-7,0,-3],snow?'#f4f8fa':'#d2a56c');if(!snow){dot(g,-3,-7,'#a9784a',7,1);dot(g,-1,-8,'#a9784a',3,3)}}
+})}
+/* reeds, lily pads and stones along the river */
+function riverDecor(g,x,y,p,season){const n=noise(x*5+3,y*3+1),snow=season===3,left=!isRiver(x-1,y),right=!isRiver(x+1,y);
+  if((left||right)&&n>.55){const bx=p.x+(left?-13:13),by=p.y+(left?11:19);
+    for(let k=0;k<5;k++){const rx_=bx+k*3-6,h=7+rnd(x+y*7+k)*7|0;line(g,rx_,by+(k%2)*2,rx_+(k%2?2:-1),by-h,snow?'#a89a76':'#4c7a2c',1);if(k%2===0)dot(g,rx_-2,by-h-2,snow?'#e8f0f2':'#7a4d2b',2,4)}}
+  else if(n<.12&&!snow){for(const[a,b] of [[-6,14],[5,19]]){poly(g,[p.x+a-5,p.y+b,p.x+a,p.y+b-3,p.x+a+5,p.y+b,p.x+a,p.y+b+3],'#5f9a35');dot(g,p.x+a,p.y+b,'#2f6f93',5,1);if(season<2&&a<0)dot(g,p.x+a-2,p.y+b-3,'#ffd9e6',3,3)}}
+  else if(n>.3&&n<.36){const bx=p.x+4,by=p.y+17;poly(g,[bx-6,by,bx-3,by-5,bx+4,by-4,bx+7,by,bx,by+3],'#8b877d');dot(g,bx-3,by-5,snow?'#fff':'#bdbab0',6,2);dot(g,bx-7,by+3,'rgba(255,255,255,.55)',14,1)}
+}
 /* ground tile: 64x32 diamond */
 function tile(season,v,mine){
   const key='g'+season+v+mine;let c=cache.get(key);if(c)return c;
@@ -911,14 +948,24 @@ function draw(now){
   const vw=Math.ceil(W/z)+3,vh=Math.ceil(H/z)+3,ox=Math.floor(-(W/2+cam.x)/z),oy=Math.floor(-(H/2+cam.y)/z+N*TH/2);
   if(world.width!==vw||world.height!==vh){world.width=vw;world.height=vh}
   const seen=(p,m=150)=>p.x>ox-m&&p.x<ox+vw+m&&p.y>oy-m&&p.y<oy+vh+m;
-  const key=[ox,oy,vw,vh,season,S.size,now/500|0].join();
-  if(key!==groundKey){groundKey=key;if(ground.width!==vw||ground.height!==vh){ground.width=vw;ground.height=vh}
-  const g=gx2;g.clearRect(0,0,vw,vh);g.save();g.translate(-ox,-oy);
+  /* the ground layer is wider than the screen, so dragging only slides it instead of redrawing */
+  const M=Math.ceil(160/Math.min(1,z)),gw=vw+M*2,gh=vh+M*2,key=[gw,gh,season,S.size,pts.size?'drag':now/500|0].join();
+  if(key!==groundKey||Math.abs(ox-gox)>M||Math.abs(oy-goy)>M){groundKey=key;gox=ox;goy=oy;if(ground.width!==gw||ground.height!==gh){ground.width=gw;ground.height=gh}
+  const g=gx2,seen=(p,m=150)=>p.x>ox-M-m&&p.x<ox+vw+M+m&&p.y>oy-M-m&&p.y<oy+vh+M+m;g.clearRect(0,0,gw,gh);g.save();g.translate(M-ox,M-oy);
   const e=iso(N,0),s=iso(N,N),w=iso(0,N);
   const dirt=base=>(x,y)=>noise(x>>2,y>>1)>.8?'#8d877a':noise(x,y)>.7?'#7a5232':base;
   poly(g,[w.x,w.y,s.x,s.y,s.x,s.y+26,w.x,w.y+26],dirt('#69442a'));poly(g,[s.x,s.y,e.x,e.y,e.x,e.y+26,s.x,s.y+26],dirt('#543520'));
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=iso(x,y);if(!seen(p,80))continue;if(isRiver(x,y)){g.drawImage(waterTile(x,y,(now/450|0)%3,season),p.x-32,p.y-1);}
-    else g.drawImage(tile(season,(noise(x,y)*6)|0,owned(x,y)),p.x-32,p.y)}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=iso(x,y);if(!seen(p,80)||isRiver(x,y))continue;g.drawImage(tile(season,(noise(x,y)*6)|0,owned(x,y)),p.x-32,p.y)}
+  /* patches are clipped to the map so they never spill past its edge */
+  g.save();g.beginPath();[iso(0,0),e,s,w].forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.clip();
+  for(let y=1;y<N;y+=4)for(let x=1;x<N;x+=4){const n=noise(x*3+1,y*5+2),p=iso(x+noise(x,y+9)*3,y+noise(x+9,y)*3);if(n<.25||!seen(p,160))continue;
+    g.globalAlpha=owned(x,y)?.55:.3;g.drawImage(patch_(season,n>.62?0:1),p.x-96,p.y-48)}
+  g.globalAlpha=1;g.restore();
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isRiver(x,y))continue;const p=iso(x,y);if(!seen(p,80))continue;g.drawImage(waterTile(x,y,(now/450|0)%3,season),p.x-32,p.y-1);riverDecor(g,x,y,p,season)}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(S.g[idx(x,y)]||isRiver(x,y)||isMtn(x,y))continue;const n=noise(x*7+5,y*11+3);if(n<.8)continue;const p=iso(x+.5,y+.5);if(!seen(p,40))continue;
+    const r=noise(x*17+1,y*13+8),kind=r<.34?0:r<.56?3:r<.74?1:r<.87?2:r<.94?4:5;
+    g.globalAlpha=owned(x,y)?1:.6;g.drawImage(decor(kind,season),p.x-20+(noise(x,y+4)*16-8|0),p.y-24+(noise(x+4,y)*8-4|0))}
+  g.globalAlpha=1;
   S.g.forEach((c,i)=>{if(!c)return;const x=i%N,y=Math.floor(i/N),p=iso(x,y);if(!seen(p,240))return;
     if(isRoad(c)){if(c.road&&!['tree','wall'].includes(c.t))g.drawImage(paveTile(season,(noise(x,y)*4)|0),p.x-32,p.y-1);
       else g.drawImage(roadTile(c.t==='wall'?(mask(x,y,isWall)&5?10:5):mask(x,y,isRoad),(noise(x,y)*4)|0,season,isRiver(x,y)),p.x-32,p.y-1)}
@@ -926,9 +973,9 @@ function draw(now){
   const a=Math.floor((N-S.size)/2),b=a+S.size,c=[iso(a,a),iso(b,a),iso(b,b),iso(a,b)];
   for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4],n=S.size*3;for(let k=0;k<n;k++){const x=p.x+(q.x-p.x)*k/n,y=p.y+(q.y-p.y)*k/n;dot(g,x-1,y-4,'#6a4528',2,5);dot(g,x-1,y-4,'#f0d9a0',2,1)}}
   g.restore()}
-  g.clearRect(0,0,vw,vh);g.drawImage(ground,0,0);g.save();g.translate(-ox,-oy);
+  g.clearRect(0,0,vw,vh);g.drawImage(ground,gox-M-ox,goy-M-oy);g.save();g.translate(-ox,-oy);
   const list=[],lights=[];
-  for(let y=0;y<N;y++)for(let x=10;x<19;x++)if(isMtn(x,y)&&seen(iso(x,y))){const v=Math.max(0,Math.min(3,16-x+((noise(x,y)*2)|0))),p=iso(x+.5,y+.5);list.push({z:x+y+1,f:()=>put(sprite('mt'+v+sn,g=>mountain(g,v,snow),false),p.x,p.y)})}
+  for(let y=0;y<N;y++)for(let x=10;x<19;x++)if(isMtn(x,y)&&seen(iso(x,y))){const v=Math.max(0,Math.min(3,16-x+((noise(x,y)*2)|0))),t=(noise(x*9+2,y*5+1)*3)|0,p=iso(x+.5+(noise(x,y+21)-.5)*.3,y+.5+(noise(x+21,y)-.5)*.3);list.push({z:x+y+1,f:()=>put(sprite('mt'+v+t+sn,g=>mountain(g,v,snow,t),false),p.x,p.y)})}
   S.g.forEach((c,i)=>{if(!c||c.t==='road'||c.t==='part'||c.t==='foe')return;const gx=i%N,gy=Math.floor(i/N),p=iso(gx+.5,gy+.5);if(!seen(p))return;list.push({z:c.t==='castle'?gx+gy+2.4:gx+gy+1,f:()=>{
     {const L=LIGHTS[c.t==='house'?'h'+(c.lv||1):c.t];if(L&&(c.t!=='wall'||c.road))for(const[a,b] of L)lights.push([p.x+a,p.y+b+(c.t==='castle'?16:0)])}
     if(c.t==='quarry'||c.t==='iron')put(sprite(c.t+sn,g=>mine(g,snow,c.t==='iron')),p.x,p.y);
@@ -1123,7 +1170,7 @@ cam.z=1.3;
 say('گندم‌زار و خانه بساز. گندم تا قبل از زمستان خودش برداشت می‌شود.');
 let last=performance.now(),acc=0;
 function loop(now){
-  if(now-last<30)return requestAnimationFrame(loop);
+  if(now-last<(pts.size?15:30))return requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){tick(dt*speed);moveFolk(dt*speed)}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;
