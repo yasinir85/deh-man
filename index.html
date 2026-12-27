@@ -61,6 +61,18 @@ input{font:13px Vazirmatn,Tahoma;border:2px solid var(--edge);border-radius:8px;
 #mini{inset:auto;left:8px;bottom:8px;width:100px;height:51px;background:rgba(43,33,24,.75);border:2px solid var(--edge);border-radius:6px}
 #tut{position:absolute;bottom:76px;left:12px;right:12px;background:var(--paper);border:3px solid var(--accent);border-radius:10px;padding:10px;font-size:13px;line-height:1.8}
 #market{position:absolute;bottom:8px;left:12px;right:12px;background:var(--paper);border:3px solid var(--edge);border-radius:10px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#top{background:linear-gradient(180deg,#7a4a2a,#5a331d);border-bottom:3px solid #e0a94a;color:#ffeec8}
+#top h1{color:#ffd577;text-shadow:0 2px 0 #3a1f10;font-size:22px}#top #when{font-size:11px}#top .row button{padding:4px 8px;font-size:12px}
+#top button{background:linear-gradient(180deg,#ffe9b0,#f3c872);border:1px solid #a86f2c;color:#3b2210;box-shadow:0 2px 0 #3a1f10}
+#res{gap:5px}
+#res div{background:linear-gradient(180deg,#fff3d1,#f6d99a);color:#3b2210;border-radius:10px;padding:2px 1px;box-shadow:0 2px 0 #3a1f10;line-height:1.35}
+#res span{display:flex;justify-content:center;align-items:center;gap:2px}
+#res i{font-style:normal;font-size:13px}#res b{margin:0;font-size:13px}
+#res small{display:block;font-size:9px;color:#8a5a2a}
+#top #happy{background:#43261a;color:#ffeec8;border-color:#a86f2c;box-shadow:none}
+#top #happy .meter{background:#2a170e}
+#top #happy .meter i{background-image:linear-gradient(180deg,rgba(255,255,255,.35),transparent)}
+#dev{position:absolute;bottom:8px;left:12px;right:12px;max-height:70%;overflow-y:auto;background:var(--paper);border:3px solid var(--edge);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 </style>
 <div id="app">
 <header class="bar" id="top">
@@ -72,13 +84,14 @@ input{font:13px Vazirmatn,Tahoma;border:2px solid var(--edge);border-radius:8px;
 <div id="mapwrap"><canvas id="c" aria-label="نقشه‌ی دهکده"></canvas><div id="msg"></div>
   <canvas id="mini" width="118" height="60" aria-label="نقشه‌ی کوچک"></canvas><div id="tut" hidden><div id="tut_t"></div><div class="row"><button id="tut_n">بعدی</button><button id="tut_s">رد کردن</button></div></div>
   <div id="market" hidden></div><div id="army" hidden></div><div id="quest" hidden></div><div id="mood" hidden><div id="moodT" style="display:contents"></div><button id="festb">برگزاری جشن: ۸۰ سکه · ۴۰ گندم</button></div><div id="trade" hidden></div><button id="tbtn" hidden>تاجر اینجاست</button><div id="pop" hidden><div><b id="pop_h"></b><div id="pop_t"></div><button id="pop_b"></button></div></div><div id="foe" hidden></div>
+  <div id="dev" hidden></div>
   <div id="friend" hidden><button id="f_x" class="close">بستن ✕</button><div id="f_off">بخش دوستان هنوز به سرور وصل نشده.</div><div id="f_on">آیدی تو: <b id="f_id" dir="ltr"></b> <button id="f_copy">کپی</button><div class="row"><input id="f_in" maxlength="6" placeholder="آیدی دوستت" aria-label="آیدی دوست" dir="ltr" autocapitalize="characters"><button id="f_go">برو دهکده‌ش</button></div><div id="f_s"></div></div></div>
   <div id="visitbar" hidden><b id="v_t"></b><div class="row"><button id="v_gift">فرستادن منابع</button><button id="v_war">حمله</button><button id="v_back">برگشت</button></div><div class="row" id="v_more"></div></div><div id="map" hidden></div></div>
 <footer class="bar" id="bottom">
   <div id="cats"></div>
   <div id="tools"></div>
   <div id="info"></div>
-  <div class="row" id="btns"><button id="snd">صدا</button><button id="mp">نقشه</button><button id="mk">بازار</button><button id="am">لشکر</button><button id="qs">مأموریت</button><button id="fr">دوستان</button><button id="land"></button></div>
+  <div class="row" id="btns"><button id="snd">صدا</button><button id="mp">نقشه</button><button id="mk">بازار</button><button id="am">لشکر</button><button id="qs">مأموریت</button><button id="dv">پیشرفت ⭐</button><button id="fr">دوستان</button><button id="land"></button></div>
 </footer>
 </div>
 <script>
@@ -88,6 +101,7 @@ const GROUND=[['#79a84c','#74a147'],['#8aa843','#84a23f'],['#a3943f','#9d8e3b'],
 const B={house:{n:'خانه',wood:20,coin:10,d:'۲ نفر'},farm:{n:'گندم‌زار',wood:5,coin:15,d:'کارگر: ۱'},bigfarm:{n:'مزرعه‌ی بزرگ',wood:30,coin:90,d:'۳×۳ · کارگر: ۳'},pasture:{n:'چراگاه',wood:15,coin:30,d:'پشم'},lumber:{n:'هیزم‌شکن',wood:10,coin:20,d:'چوب'},tree:{n:'درخت‌کاری',wood:0,coin:5,d:'زیبایی'},church:{n:'کلیسا',wood:60,coin:100,d:'رضایت +۲۵'},mill:{n:'آسیاب بادی',wood:40,coin:60,d:'برداشت ۳۰٪ بیشتر'},market:{n:'بازارچه',wood:25,coin:40,d:'دقیقه‌ای ۲۴ سکه'},road:{n:'راه سنگی',wood:0,coin:2,d:'رفت‌وآمد سریع‌تر'},upgrade:{n:'ارتقای خانه',wood:0,coin:0,d:'۳۰ سکه به بالا'},fisher:{n:'ماهیگیری',wood:15,coin:25,d:'کنار رودخانه'},barracks:{n:'سربازخانه',wood:50,coin:70,d:'۳×۳ خانه'},castle:{n:'قلعه',wood:100,coin:200,stone:80,d:'۲×۲ خانه'},quarry:{n:'معدن سنگ',wood:20,coin:30,d:'کنار کوه'},iron:{n:'معدن آهن',wood:30,coin:50,d:'کنار کوه'},gate:{n:'دروازه',wood:4,coin:10,stone:6,d:'راه عبور سرباز'},bakery:{n:'نانوایی',wood:25,coin:40,stone:5,d:'گندم ← نان'},smith:{n:'آهنگری',wood:30,coin:60,stone:15,d:'آهن ← سلاح'},statue:{n:'مجسمه',wood:0,coin:80,stone:30,d:'رضایت +۲'},fountain:{n:'فواره',wood:0,coin:100,stone:40,d:'رضایت +۲'},garden:{n:'باغ گل',wood:10,coin:30,d:'رضایت +۲'},plaza:{n:'میدان',wood:0,coin:20,stone:10,d:'رضایت +۲'},wall:{n:'دیوار سنگی',wood:0,coin:1,stone:2,d:'هر جای نقشه'},move:{n:'جابه‌جایی',wood:0,coin:0,d:'رایگان'},remove:{n:'خراب کردن',wood:0,coin:0,d:'نصف چوب'}};
 const fa=n=>Math.floor(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
+const short=n=>n<10000?fa(n):(Math.floor(n/100)/10).toLocaleString('fa-IR',{maximumFractionDigits:n<100000?1:0})+'K';
 let visit=null;
 let S,tool=null,paused=false,speed=1,folk=[],cam={x:0,y:0,z:1},msgT=0;
 
@@ -99,7 +113,7 @@ const isMtn=(x,y)=>x>=10&&y>=15&&y<=32&&x<=16+Math.round(Math.sin((y-12)*.8));
 const byMtn=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isMtn(x+a,y+b));
 const DECO=['statue','fountain','garden','plaza'];
 const PAVE=['statue','fountain','garden','bakery','smith','tree','house','church','mill','market','lumber','fisher','quarry','iron'];
-const extra=()=>({bread:0,weap:0,ulv:{sword:1,archer:1,rider:1},hero:null,day:'',streak:0,fest:0,trader:null,evT:240,econ:0,tut:0,raid:null,raidT:480,raids:0,unrest:0,foes:F.map(()=>({dead:0,lvl:0})),march:null,wins:0,fortWon:0,stone:30,iron:5,clock:0,fish:0,army:[],queue:[],mi:0});
+const extra=()=>({bread:0,weap:0,ulv:{sword:1,archer:1,rider:1},hero:null,day:'',streak:0,fest:0,trader:null,evT:240,econ:0,tut:0,raid:null,raidT:480,raids:0,unrest:0,foes:F.map(()=>({dead:0,lvl:0})),march:null,wins:0,fortWon:0,stone:30,iron:5,clock:0,fish:0,army:[],queue:[],mi:0,tech:{},renown:0,order:null});
 const F=[
   {name:'اردوگاه راهزن‌ها',kind:'camp',x:37,y:20,loot:{coin:120,wood:60,stone:20,iron:5,grain:40},army:{sword:3,archer:1}},
   {name:'دهکده‌ی دشمن',kind:'village',x:40,y:36,loot:{coin:300,wood:150,stone:60,iron:20,grain:150},army:{sword:6,archer:4,rider:2}},
@@ -126,7 +140,7 @@ function count(t){return S.g.filter(c=>c&&c.t===t).length}
 const pop=()=>S.g.reduce((n,c)=>n+(c&&c.t==='house'?(c.lv||1)*2:0),0);
 const UP=[null,{coin:30,wood:30},{coin:80,wood:60,stone:20}];
 function staffing(){const need=count('bigfarm')*3+count('farm')+count('pasture')+count('lumber')+count('fisher')+count('quarry')+count('iron')+count('bakery')+count('smith');return need?Math.min(1,pop()/need):1}
-function title(){const p=pop();return p>=80?'ارباب بزرگ':p>=40?'خان':p>=16?'کدخدا':'تازه‌وارد'}
+function title(){const p=pop();const f=S.renown||0;if(f>=50)return 'پادشاه';if(f>=25)return 'شاهزاده';if(f>=10)return 'والی';return p>=80?'ارباب بزرگ':p>=40?'خان':p>=16?'کدخدا':'تازه‌وارد'}
 function say(t){$('msg').textContent=t;$('msg').hidden=false;msgT=5}
 function save(){if(visit)return;S.stamp=Date.now();try{localStorage.setItem('deh3',JSON.stringify(S))}catch(e){}cloudSave()}
 /* Telegram cloud storage: the village follows the player's account. Values are limited to 4096 chars, so the save is split. */
@@ -173,7 +187,7 @@ function load(){
 
 function tick(dt){
   S.t+=dt;S.clock+=dt;
-  const k=staffing();
+  const k=staffing()*(1+.15*lvl('tools'));
   for(const c of S.g){
     if(!c)continue;
     if(c.t==='farm'&&S.season!==3){c.crop=Math.max(c.crop||0,.05)+dt*k/100;
@@ -183,7 +197,7 @@ function tick(dt){
     if(c.t==='lumber'){const i=S.g.indexOf(c);let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const o=S.g[i+a+b*N];if(o&&o.t==='tree')n++}S.wood+=dt*.3*k*(n>=3?1.5:1)}
     if(c.t==='quarry') S.stone+=dt*.2*k;
     if(c.t==='iron') S.iron+=dt*.08*k;
-    if(c.t==='bakery'&&S.grain>20){const u=Math.min(S.grain-20,dt*5/60*k);S.grain-=u;S.bread+=u*2}
+    if(c.t==='bakery'&&S.grain>20){const u=Math.min(S.grain-20,dt*5/60*k);S.grain-=u;S.bread+=u*(2+lvl('oven'))}
     if(c.t==='smith'&&S.iron>=.1){const u=Math.min(S.iron,dt*2/60*k);S.iron-=u;S.weap+=u/2}
     if(c.t==='fisher') S.fish+=dt*(S.season===3?.04:.12)*k;
     if(c.t==='pasture'&&!c.hungry&&S.season!==3) S.wool+=dt*.08*k;
@@ -208,7 +222,7 @@ function economy(){
   if(S.unrest)S.unrest--;
   if(S.season===3){let short=false;S.g.forEach(c=>{if(c&&c.t==='pasture'){c.hungry=S.grain<1;if(c.hungry)short=true;else S.grain-=1}});if(short)say('علوفه کم است! گوسفندها گرسنه‌اند.')}
   else S.g.forEach(c=>{if(c)c.hungry=false});
-  const eat=pop()*2,mood=happy().total;
+  const eat=pop()*2,mood=happy().total,coin0=S.coin;
   S.coin+=count('market')*24;
   const paved=S.g.filter((c,i)=>c&&c.t==='house'&&(c.road||[i-1,i+1,i-N,i+N].some(j=>S.g[j]&&(S.g[j].t==='road'||S.g[j].road)))).length;
   const breadFed=Math.min(eat,Math.floor(S.bread));S.bread-=breadFed;
@@ -216,6 +230,7 @@ function economy(){
   if(count('castle'))S.coin+=[0,50,90,140][castleLv()];
   if(S.grain>=eat-fishFed-breadFed){S.grain-=eat-fishFed-breadFed;S.coin+=Math.round((eat*2+paved*2)*(.4+mood/100))}
   else{S.grain=0;say('غذا کم است! کسی مالیات نداد. گندم بکار یا بخر.')}
+  S.coin+=Math.round((S.coin-coin0)*.15*lvl('tax'));
   save();
 }
 
@@ -248,7 +263,7 @@ function trade(i){const t=OFFERS[i];if(!S.trader||S.trader.used.includes(i))retu
 function startRaid(){
   let to=S.g.findIndex(c=>c&&c.t==='castle');if(to<0)to=S.g.findIndex(c=>c&&c.t==='house');if(to<0)return;
   const path=raidPath(idx(36,21),to);if(!path||path.length<3)return;
-  const n=S.raids,units={sword:Math.min(14,2+n),archer:Math.min(8,1+(n>>1)),rider:Math.min(6,(n/3)|0)};
+  const n=S.raids,fame=Math.min(20,(S.renown||0)/5|0),units={sword:Math.min(14,2+n)+fame,archer:Math.min(8,1+(n>>1))+(fame>>1),rider:Math.min(6,(n/3)|0)+(fame/3|0)};
   S.raid={units,path,d:0,phase:'warn',t:45,wall:0,passed:{}};
   say('⚔ دیده‌بان: راهزن‌ها دارند آماده می‌شوند! ۴۵ ثانیه وقت داری.');msgT=10;beep('up')}
 function raidTick(dt){
@@ -351,7 +366,7 @@ const FPOW={sword:10,archer:9,rider:18,wolf:8,pirate:12,dragon:420},UN={sword:'�
 const power=a=>Object.entries(a).reduce((s,[k,n])=>s+POW[k]*n,0);
 const CUP=[null,{coin:200,wood:80,stone:80},{coin:400,wood:150,stone:200}];
 const castleLv=()=>{const c=S.g.find(o=>o&&o.t==='castle');return c?c.lv||1:0};
-const castleBonus=()=>[1,1.15,1.25,1.4][castleLv()];
+const castleBonus=()=>[1,1.15,1.25,1.4][castleLv()]*(1+.1*((S.tech&&S.tech.drill)||0));
 const myPower=o=>Object.entries(o).reduce((s,[k,n])=>s+POW[k]*n*[0,1,1.3,1.7][S.ulv[k]||1],0);
 const heroPower=()=>S.hero?20+10*heroLv()+12*(S.hero.armor||0)+15*sk('atk'):0;
 const sk=n=>(S.hero&&S.hero.sk&&S.hero.sk[n])||0;
@@ -441,12 +456,40 @@ const M=[
   ['برای لرد زره بخر',()=>S.hero?S.hero.armor||0:0,1,{coin:250}],
   ['قلعه را به سطح ۳ برسان',()=>castleLv(),3,{coin:500}],
   ['دزدان دریایی را شکست بده',()=>S.pirate||0,1,{coin:800,wood:200}],
-  ['اژدها را بکش',()=>S.dragon||0,1,{coin:3000,stone:500}]];
-const prize=r=>[r.coin&&fa(r.coin)+' سکه',r.wood&&fa(r.wood)+' چوب'].filter(Boolean).join(' و ');
-function checkMission(){const m=M[S.mi];if(!m||m[1]()<m[2])return;S.coin+=m[3].coin||0;S.wood+=m[3].wood||0;S.mi++;say('مأموریت انجام شد! جایزه: '+prize(m[3]));save()}
+  ['اژدها را بکش',()=>S.dragon||0,1,{coin:3000,stone:500}],
+  ['یک سفارش کاروان تحویل بده',()=>S.renown,1,{coin:500}],
+  ['یک پیشرفت تازه بگیر',()=>Object.values(S.tech).reduce((a,b)=>a+b,0),1,{coin:800}],
+  ['۲۰ سرباز داشته باش',()=>S.army.length,20,{coin:1000,iron:50}],
+  ['۱۰۰ نان انبار کن',()=>S.bread,100,{coin:1200}],
+  ['شهرت را به ۱۰ برسان و والی شو',()=>S.renown,10,{coin:3000,stone:400}],
+  ['جمعیت را به ۸۰ برسان',()=>pop(),80,{coin:3000,wood:1000}],
+  ['۸ سطح پیشرفت داشته باش',()=>Object.values(S.tech).reduce((a,b)=>a+b,0),8,{coin:6000}],
+  ['پادشاه شو (۵۰ ⭐)',()=>S.renown,50,{coin:20000}]];
+const prize=r=>Object.entries(r).map(([k,n])=>fa(n)+' '+RES[k]).join(' و ');
+function checkMission(){const m=M[S.mi];if(!m||m[1]()<m[2])return;for(const k in m[3])S[k]+=m[3][k];S.mi++;say('مأموریت انجام شد! جایزه: '+prize(m[3]));save()}
 let open_='';
-function panel(name){open_=name;for(const[n,b] of [['market','mk'],['army','am'],['quest','qs'],['mood','happy'],['map','mp']]){$(n).hidden=n!==name;$(b).setAttribute('aria-pressed',n===name)}$('foe').hidden=name!=='foe';$('trade').hidden=name!=='trade';fill()}
+function panel(name){open_=name;for(const[n,b] of [['market','mk'],['army','am'],['quest','qs'],['mood','happy'],['map','mp'],['dev','dv']]){$(n).hidden=n!==name;$(b).setAttribute('aria-pressed',n===name)}$('foe').hidden=name!=='foe';$('trade').hidden=name!=='trade';fill()}
+/* ---------- progress: permanent upgrades and caravan orders ---------- */
+const lvl=k=>(S.tech&&S.tech[k])||0;
+const TECH={tools:{n:'ابزار آهنی',d:'تولید ۱۵٪ بیشتر',c:{coin:5000,wood:4000,stone:800}},
+  tax:{n:'دیوان مالیات',d:'درآمد سکه ۱۵٪ بیشتر',c:{coin:8000,grain:5000}},
+  oven:{n:'تنور بزرگ',d:'نان ۵۰٪ پایه بیشتر',c:{coin:4000,wood:3000,grain:5000}},
+  drill:{n:'میدان تمرین',d:'قدرت سپاه ۱۰٪ بیشتر',c:{coin:6000,iron:400,wool:1000}}};
+const techCost=k=>Object.fromEntries(Object.entries(TECH[k].c).map(([r,n])=>[r,n*[1,2,4,7,12][lvl(k)]]));
+const ORDER={wood:[1500,1.5],stone:[600,3],iron:[200,7],grain:[2500,1],wool:[500,5],fish:[400,2]};
+function newOrder(){const keys=Object.keys(ORDER).filter(k=>!S.order||k!==S.order.res),res=keys[Math.random()*keys.length|0],n=Math.round(ORDER[res][0]*(1+(S.renown||0)*.08)/10)*10;
+  S.order={res,n,coin:Math.round(n*ORDER[res][1])}}
+function fillDev(){
+  if(!S.order)newOrder();const o=S.order,el=$('dev'),key=[o.res,o.n,Math.floor(S[o.res])>=o.n,S.renown,S.coin>=100,...Object.keys(TECH).map(k=>lvl(k)+':'+(lvl(k)<5&&Object.entries(techCost(k)).every(([r,n])=>S[r]>=n)))].join();
+  if(el.dataset.key===key)return;el.dataset.key=key;el.textContent='';el.append(closeBtn());
+  const add=(html,label,off,fn)=>{const d=document.createElement('div');d.className='q';d.innerHTML=html;if(label){const b=document.createElement('button');b.textContent=label;b.disabled=off;b.onclick=()=>{fn();save();hud()};d.append(document.createElement('br'),b)}el.append(d);return d};
+  add('<b>شهرت دهکده: '+fa(S.renown)+' ⭐</b><br>با سفارش کاروان‌ها بالا می‌رود. لقبت بزرگ‌تر می‌شود و راهزن‌ها هم قوی‌تر.');
+  const d=add('<b>سفارش کاروان</b><br>'+fa(o.n)+' '+RES[o.res]+' بده، '+fa(o.coin)+' سکه و ۱ ⭐ بگیر','تحویل',Math.floor(S[o.res])<o.n,()=>{if(S[o.res]<o.n)return;S[o.res]-=o.n;S.coin+=o.coin;S.renown++;newOrder();beep('up');say('کاروان راضی رفت! شهرت: '+fa(S.renown))});
+  const x=document.createElement('button');x.textContent='سفارش دیگر (۱۰۰ سکه)';x.disabled=S.coin<100;x.onclick=()=>{if(S.coin<100)return;S.coin-=100;newOrder();save();hud()};d.append(' ',x);
+  for(const k in TECH){const l=lvl(k),max=l>=5,c=max?null:techCost(k);
+    add('<b>'+TECH[k].n+'</b> · سطح '+fa(l)+' از ۵<br>'+TECH[k].d+' در هر سطح'+(max?'':'<br>هزینه: '+lootText(c)),max?null:'ارتقا',!max&&!Object.entries(c).every(([r,n])=>S[r]>=n),()=>{if(!Object.entries(c).every(([r,n])=>S[r]>=n))return;for(const r in c)S[r]-=c[r];S.tech={...S.tech,[k]:l+1};beep('up');say(TECH[k].n+' به سطح '+fa(l+1)+' رسید!')})}}
 function fill(){
+  if(open_==='dev')fillDev();
   if(open_==='foe')fillFoe();
   if(open_==='trade'){const t=S.trader,el=$('trade'),key=t?t.o+'|'+t.used:'';
     if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML='<b>تاجر دوره‌گرد</b>';el.prepend(closeBtn());if(t)for(const i of t.o){const b=document.createElement('button');b.textContent=OFFERS[i][0];b.disabled=t.used.includes(i);b.onclick=()=>{trade(i);fill()};el.appendChild(b)}}}
@@ -950,12 +993,17 @@ function lantern(g,snow){
   dot(g,-4,0,'rgba(20,30,10,.28)',11,3);dot(g,-2,-1,'#57524a',5,3);
   dot(g,0,-18,'#4a3424',2,18);dot(g,-2,-18,'#4a3424',6,1);
   dot(g,-2,-25,'#2a1c14',6,7);dot(g,-1,-24,'#ffd76a',4,5);dot(g,0,-23,'#fff3bd',2,3);dot(g,-3,-27,snow?'#f4f8fa':'#2a1c14',8,2);dot(g,0,-29,'#2a1c14',2,2)}
-function night(g,list){const d=dark();if(d<=0)return;
-  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(16,24,70,'+(.45*d)+')';g.fillRect(-N*TW,-400,N*TW*2,N*TH+900);
-  g.globalCompositeOperation='lighter';
-  for(const[x,y] of list){for(const[r,a] of [[24,.05],[15,.09],[9,.12],[5,.18]]){g.fillStyle='rgba(255,170,60,'+a*d+')';g.beginPath();g.ellipse(x,y,r,r*.8,0,0,7);g.fill()}
-    g.globalCompositeOperation='source-over';g.globalAlpha=d;dot(g,x-1,y-2,'#ffd76a',3,4);g.globalAlpha=1;g.globalCompositeOperation='lighter'}
-  g.globalCompositeOperation='source-over'}
+/* one pre-painted warm glow is stamped for every light: much faster than drawing circles each frame */
+let glowC=null;
+function glow(){if(glowC)return glowC;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),r=g.createRadialGradient(48,48,0,48,48,48);
+  r.addColorStop(0,'rgba(255,205,110,.62)');r.addColorStop(.25,'rgba(255,170,70,.3)');r.addColorStop(.65,'rgba(255,140,45,.1)');r.addColorStop(1,'rgba(255,130,40,0)');g.fillStyle=r;g.fillRect(0,0,96,96);return glowC=c}
+function night(g,list,pools){const d=dark();if(d<=0)return;
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(30,30,78,'+(.3*d)+')';g.fillRect(-N*TW,-400,N*TW*2,N*TH+900);
+  g.globalCompositeOperation='lighter';const G=glow();
+  g.globalAlpha=.55*d;for(const[x,y] of pools)g.drawImage(G,x-42,y-22,84,44);
+  g.globalAlpha=.8*d;for(const[x,y] of list)g.drawImage(G,x-21,y-19,42,38);
+  g.globalCompositeOperation='source-over';g.globalAlpha=d;for(const[x,y] of list){dot(g,x-1,y-2,'#ffd76a',3,4);dot(g,x,y-1,'#fff3bd',1,2)}
+  g.globalAlpha=1}
 /* sound: a small plucked tune, birds by day, crickets at night */
 let ac=null,sound=false,note=0,sndT=0;
 function tone(f,dur,type,vol,when=0,to){if(!sound||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
@@ -1109,7 +1157,7 @@ function draw(now){
   if(world.width!==vw||world.height!==vh){world.width=vw;world.height=vh}
   const seen=(p,m=150)=>p.x>ox-m&&p.x<ox+vw+m&&p.y>oy-m&&p.y<oy+vh+m;
   /* the ground layer is wider than the screen, so dragging only slides it instead of redrawing */
-  const M=Math.ceil(160/Math.min(1,z)),gw=vw+M*2,gh=vh+M*2,key=[gw,gh,season,S.size,pts.size?'drag':now/500|0].join();
+  const M=Math.ceil(160/Math.min(1,z)),gw=vw+M*2,gh=vh+M*2,key=[gw,gh,season,S.size,pts.size?'drag':now/1200|0].join();
   if(key!==groundKey||Math.abs(ox-gox)>M||Math.abs(oy-goy)>M){groundKey=key;gox=ox;goy=oy;if(ground.width!==gw||ground.height!==gh){ground.width=gw;ground.height=gh}
   const g=gx2,seen=(p,m=150)=>p.x>ox-M-m&&p.x<ox+vw+M+m&&p.y>oy-M-m&&p.y<oy+vh+M+m;g.clearRect(0,0,gw,gh);g.save();g.translate(M-ox,M-oy);
   const e=iso(N,0),s=iso(N,N),w=iso(0,N);
@@ -1125,7 +1173,7 @@ function draw(now){
     const n=noise(x*11+4,y*7+9),k=n<.42?0:n<.78?1:n<.9?2:-1;if(k<0)continue;
     g.globalAlpha=(owned(x,y)?.8:.45)*(k===2?.75:.7);g.drawImage(meadow(season,k,(noise(y,x)*4)|0),p.x-112,p.y-56)}
   g.globalAlpha=1;g.restore();
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isRiver(x,y))continue;const p=iso(x,y);if(!seen(p,80))continue;g.drawImage(waterTile(x,y,(now/450|0)%3,season),p.x-32,p.y-1);riverDecor(g,x,y,p,season)}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isRiver(x,y))continue;const p=iso(x,y);if(!seen(p,80))continue;g.drawImage(waterTile(x,y,(now/1200|0)%3,season),p.x-32,p.y-1);g.drawImage(sprite2('rv'+season+'_'+x+'_'+y,96,80,q=>riverDecor(q,x,y,{x:48,y:24},season)),p.x-48,p.y-24)}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(S.g[idx(x,y)]||isRiver(x,y)||isMtn(x,y))continue;const n=noise(x*7+5,y*11+3);if(n<.8)continue;const p=iso(x+.5,y+.5);if(!seen(p,40))continue;
     const r=noise(x*17+1,y*13+8),kind=r<.34?0:r<.56?3:r<.74?1:r<.87?2:r<.94?4:5;
     g.globalAlpha=owned(x,y)?1:.6;g.drawImage(decor(kind,season),p.x-20+(noise(x,y+4)*16-8|0),p.y-24+(noise(x+4,y)*8-4|0))}
@@ -1139,7 +1187,7 @@ function draw(now){
   for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4],n=S.size*3;for(let k=0;k<n;k++){const x=p.x+(q.x-p.x)*k/n,y=p.y+(q.y-p.y)*k/n;dot(g,x-1,y-4,'#6a4528',2,5);dot(g,x-1,y-4,'#f0d9a0',2,1)}}
   g.restore()}
   g.clearRect(0,0,vw,vh);g.drawImage(ground,gox-M-ox,goy-M-oy);g.save();g.translate(-ox,-oy);
-  const list=[],lights=[];
+  const list=[],lights=[],pools=[];
   for(let y=0;y<N;y++)for(let x=10;x<19;x++)if(isMtn(x,y)&&seen(iso(x,y))){const v=Math.max(0,Math.min(3,16-x+((noise(x,y)*2)|0))),t=(noise(x*9+2,y*5+1)*3)|0,p=iso(x+.5+(noise(x,y+21)-.5)*.3,y+.5+(noise(x+21,y)-.5)*.3);list.push({z:x+y+1,f:()=>put(sprite('mt'+v+t+sn,g=>mountain(g,v,snow,t),false),p.x,p.y)})}
   S.g.forEach((c,i)=>{if(!c||c.t!=='bigfarm')return;const x=i%N,y=Math.floor(i/N);if(!seen(iso(x+1.5,y+1.5),220))return;
     for(const[u,v,k,fn] of [[.6,.6,'barn',barn],[1.55,.45,'hay',haystack],[.45,1.2,'hay',haystack],[2.15,1.1,'crow',scarecrow]]){const p=iso(x+u,y+v);list.push({z:x+y+u+v,f:()=>put(sprite(k+sn,q=>fn(q,snow)),p.x,p.y)})}});
@@ -1172,7 +1220,7 @@ function draw(now){
         put(sprite('s'+hu+f,g=>sheep(g,hu,f)),p.x+dx+Math.round(Math.sin(now/sp+i+ph)*4),p.y+dy)}
       put(sprite('pf',pastureFront,false),p.x,p.y)}
   }})});
-  S.g.forEach((c,i)=>{if(!c||c.t!=='road')return;const x=i%N,y=Math.floor(i/N);if((x+y*2)%3||isRiver(x,y))return;const p=iso(x+.2,y+.2);if(!seen(p,60))return;
+  S.g.forEach((c,i)=>{if(!c||c.t!=='road')return;const x=i%N,y=Math.floor(i/N);const p0_=iso(x+.5,y+.5);if(seen(p0_,60))pools.push([p0_.x,p0_.y]);if((x+y)%2)return;const p=iso(x+.2,y+.2);if(!seen(p,60))return;
     list.push({z:x+y+.4,f:()=>{put(sprite('lamp'+sn,g=>lantern(g,snow)),p.x,p.y);lights.push([p.x+1,p.y-21])}})});
   folk.forEach(f=>list.push({z:f.x+f.y,f:()=>{const p=iso(f.x,f.y),v=f.i%4,fr=f.wait>0?0:(now/180+f.i|0)%2;put(sprite('m'+v+fr,g=>person(g,v,fr)),p.x,p.y-3)}}));
   F.forEach((f,k)=>{const info=foeInfo(k),c=iso(f.x+1.5,f.y+1.5);if(!seen(c,200))return;
@@ -1212,13 +1260,13 @@ function draw(now){
   if(S.trader){const i=idx(N/2,N/2),x=N/2+1.6,y=N/2+1.6;list.push({z:x+y,f:()=>{const p=iso(x,y);put(sprite('trd',cart),p.x,p.y);dot(g,p.x-3,p.y-52-(now/250|0)%2*3,'#ffd23f',6,11);dot(g,p.x-3,p.y-38-(now/250|0)%2*3,'#ffd23f',6,4)}});lights.push([p0(x,y).x,p0(x,y).y-10])}
   if(S.fest>0)festival(g,now,list,lights);
   list.sort((p,q)=>p.z-q.z).forEach(o=>o.f());
-  night(g,lights);
+  night(g,lights,pools);
   if(sel>=0&&(now/300|0)%2){const x=sel%N,y=Math.floor(sel/N),n=SIZE[S.g[sel]&&S.g[sel].t]||1,c=[iso(x,y),iso(x+n,y),iso(x+n,y+n),iso(x,y+n)];for(let k=0;k<4;k++)line(g,c[k].x,c[k].y,c[(k+1)%4].x,c[(k+1)%4].y,'#fff27a',2)}
   g.restore();
   x2.setTransform(d,0,0,d,0,0);x2.imageSmoothingEnabled=false;
   const dk=dark();x2.fillStyle=snow?'#33495c':'#2f6372';x2.fillRect(0,0,W,H);
   for(let k=0;k<60;k++)dot(x2,(rnd(k)*W+now/90)%W,rnd(k+50)*H,snow?'#5d7589':'#5b939c',10,2);
-  x2.fillStyle='rgba(10,14,48,'+(.45*dk)+')';x2.fillRect(0,0,W,H);
+  x2.fillStyle='rgba(18,20,58,'+(.3*dk)+')';x2.fillRect(0,0,W,H);
   x2.translate(W/2+cam.x,H/2+cam.y);x2.scale(cam.z,cam.z);
   x2.drawImage(world,ox,oy-N*TH/2);
   if(snow){x2.setTransform(d,0,0,d,0,0);for(const f of flakes)dot(x2,f[0]*W+Math.sin(now/1000+f[1]*9)*10,(f[1]*H+now/40*(.5+f[0]))%H,'#fff',3,3)}
@@ -1252,10 +1300,10 @@ function daily(){
 function away(stamp){
   if(visit)return;
   if(!stamp)return;const sec=Math.min(8*3600,(Date.now()-stamp)/1000);if(sec<180)return;
-  const t=sec*.25,k=staffing(),min=t/60,got={};
+  const t=sec*.25,k=staffing()*(1+.15*lvl('tools')),min=t/60,got={};
   const wood=count('lumber')*.3*k*t,stone=count('quarry')*.2*k*t,iron=count('iron')*.08*k*t,fish=count('fisher')*.1*k*t,wool=count('pasture')*.08*k*t;
   const grain=(count('farm')*24+count('bigfarm')*125)*(count('mill')?1.3:1)*k*t/100-pop()*2*min;
-  const coin=(count('market')*24+pop()*3+(count('castle')?[0,50,90,140][castleLv()]:0))*min;
+  const coin=(count('market')*24+pop()*3+(count('castle')?[0,50,90,140][castleLv()]:0))*(1+.15*lvl('tax'))*min;
   for(const[key,v] of Object.entries({coin,wood,stone,iron,grain,fish,wool})){const n=Math.floor(v);if(n>0){S[key]+=n;got[key]=n}}
   if(Object.keys(got).length)popup('وقتی نبودی…','دهکده کار کرد: '+lootText(got),'عالی',()=>{})}
 function hud(){
@@ -1263,8 +1311,9 @@ function hud(){
   mini();tutorial();
   checkMission();if(open_)fill();
   $('when').textContent=(dark()>.5?'شب · ':'')+SEASONS[S.season]+'، سال '+fa(S.year)+' · '+title();
-  $('res').innerHTML=[['سکه',S.coin],['چوب',S.wood],['سنگ',S.stone],['آهن',S.iron],['گندم',S.grain],['پشم',S.wool],['ماهی',S.fish],['نان',S.bread],['سلاح',S.weap],['مردم',pop()]].map(r=>'<div>'+r[0]+'<b>'+fa(r[1])+'</b></div>').join('');
-  const m=happy().total;$('happy').innerHTML='<span>رضایت '+fa(m)+'٪</span><span class="meter"><i style="width:'+m+'%;background:'+(m<40?'#a83b2a':m<70?'#c9972f':'#2f6b57')+'"></i></span>';
+  const resHTML=[['🪙','سکه',S.coin],['🪵','چوب',S.wood],['🪨','سنگ',S.stone],['⛓️','آهن',S.iron],['🌾','گندم',S.grain],['🧶','پشم',S.wool],['🐟','ماهی',S.fish],['🍞','نان',S.bread],['⚔️','سلاح',S.weap],['👥','مردم',pop()]].map(r=>'<div><span><i>'+r[0]+'</i><b>'+short(r[2])+'</b></span><small>'+r[1]+'</small></div>').join('');
+  if($('res').innerHTML!==resHTML)$('res').innerHTML=resHTML;
+  const m=happy().total;$('happy').innerHTML='<span>رضایت '+fa(m)+'٪</span><span class="meter"><i style="width:'+m+'%;background-color:'+(m<40?'#d9523c':m<70?'#e0a83a':'#6fbf5a')+'"></i></span>';
   for(const b of $('tools').children){const k=b.dataset.k;b.setAttribute('aria-pressed',k===tool);b.style.opacity=B[k]&&!cost(k)?'.55':'1'}
   $('info').textContent=info(tool);$('tbtn').hidden=!S.trader||!!open_;
   const big=S.size>=32;
@@ -1298,7 +1347,7 @@ function showCat(n){
 CATS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{showCat(i);hud()};$('cats').appendChild(b)});
 const TRADES=[['فروش ۱۰ گندم (+۱۵ سکه)','grain',10,'coin',15],['فروش ۵ پشم (+۲۵ سکه)','wool',5,'coin',25],['خرید ۱۰ گندم (۲۵ سکه)','coin',25,'grain',10],['خرید ۱۰ چوب (۲۰ سکه)','coin',20,'wood',10],['فروش ۱۰ ماهی (+۲۰ سکه)','fish',10,'coin',20],['خرید ۱۰ سنگ (۳۰ سکه)','coin',30,'stone',10],['خرید ۵ آهن (۳۵ سکه)','coin',35,'iron',5]];
 TRADES.forEach(t=>{const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>{if(S[t[1]]<t[2])return say('به اندازه‌ی کافی نداری.');S[t[1]]-=t[2];S[t[3]]+=t[4];hud();save()};$('market').appendChild(b)});
-for(const[b,n] of [['mk','market'],['am','army'],['qs','quest'],['happy','mood']])$(b).onclick=()=>panel(open_===n?'':n);
+for(const[b,n] of [['mk','market'],['am','army'],['qs','quest'],['happy','mood'],['dv','dev']])$(b).onclick=()=>panel(open_===n?'':n);
 for(const k in U){const u=U[k],row=document.createElement('div'),b=document.createElement('button');row.className='row q';
   row.innerHTML='<span id="r_'+k+'"></span>';b.textContent='آموزش: '+[u.coin&&fa(u.coin)+' سکه',u.wood&&fa(u.wood)+' چوب',u.grain&&fa(u.grain)+' گندم',u.iron&&fa(u.iron)+' آهن'].filter(Boolean).join(' · ');b.onclick=()=>{recruit(k);fill()};const up=document.createElement('button');up.id='up_'+k;up.onclick=()=>{const lv=S.ulv[k];if(lv>=3)return;const c=UUP[lv];if(!count('smith'))return say('اول آهنگری بساز تا سلاح تولید شود.');if(S.coin<c.coin||S.weap<c.weap)return say('سکه یا سلاح کافی نداری.');S.coin-=c.coin;S.weap-=c.weap;S.ulv[k]=lv+1;beep('up');say(u.n+' به سطح '+fa(lv+1)+' رسید!');save();hud()};
   row.append(b,up);$('army').appendChild(row)}
@@ -1468,7 +1517,7 @@ function step(now){
   if(!paused){if(!visit)tick(dt*speed);moveFolk(dt*speed)}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;
   music(dt);
-  if((acc+=dt)>.3){acc=0;hud()}
+  if((acc+=dt)>.5){acc=0;hud()}
   draw(now);
 }
 requestAnimationFrame(loop);
