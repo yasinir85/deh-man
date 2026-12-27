@@ -363,6 +363,7 @@ function recruit(type){
   const u=U[type];if(S.coin<u.coin||S.wood<u.wood||S.grain<u.grain||S.iron<(u.iron||0))return say('منابع کافی نداری.');
   S.coin-=u.coin;S.wood-=u.wood;S.grain-=u.grain;S.iron-=u.iron||0;S.queue.push({type,bar,left:u.sec});hud();save()}
 const FPOW={sword:10,archer:9,rider:18,wolf:8,pirate:12,dragon:420},UN={sword:'فدایی',archer:'کماندار',rider:'سوارکار',wolf:'گرگ',pirate:'دزد دریایی',dragon:'اژدها'};
+const POW={sword:10,archer:9,rider:18,wolf:8,pirate:12,dragon:420};
 const power=a=>Object.entries(a).reduce((s,[k,n])=>s+POW[k]*n,0);
 const CUP=[null,{coin:200,wood:80,stone:80},{coin:400,wood:150,stone:200}];
 const castleLv=()=>{const c=S.g.find(o=>o&&o.t==='castle');return c?c.lv||1:0};
