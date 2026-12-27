@@ -1457,14 +1457,19 @@ setInterval(netTick,10000);setTimeout(netTick,2000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ONLINE()&&!visit)publish().catch(()=>{})});
 
 let last=performance.now(),acc=0;
+let errShown=false;
 function loop(now){
-  if(now-last<(pts.size?15:30))return requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
+  try{step(now)}catch(e){console.error(e);if(!errShown){errShown=true;say('خطا: '+e.message+' | '+String(e.stack||'').split('\n').slice(0,2).join(' '));msgT=60}}
+}
+function step(now){
+  if(now-last<(pts.size?15:30))return;
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){if(!visit)tick(dt*speed);moveFolk(dt*speed)}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;
   music(dt);
   if((acc+=dt)>.3){acc=0;hud()}
-  draw(now);requestAnimationFrame(loop);
+  draw(now);
 }
 requestAnimationFrame(loop);
 </script>
